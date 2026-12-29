@@ -15,7 +15,7 @@ The 2.x Cargo workspace produces two Windows executables. Both depend on the sam
 
 For a selection bug, compare the requested folder or version with the inventory first. If both interfaces select the same wrong path, trace the selector in core. For a package change, test the preview, the confirmed operation and the case where the target changes between them. Use disposable directories and synthetic test data.
 
-The [PowerShell 1.x code](../../src/) has a [separate maintenance guide](../legacy/README.md). Keep its compatibility and licence boundaries intact.
+The [PowerShell 1.x source](https://github.com/PixelmonPRO/Java-Version-Manager/tree/archive/1.x) is archived at v1.1.5. Keep `version.json` pinned to its release for existing clients. The [archive guide](../legacy/README.md) covers the old installer and licence.
 
 ## Build and test
 

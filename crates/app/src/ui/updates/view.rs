@@ -1,4 +1,4 @@
-use super::{Manager, Outcome, Package, Preview, controls::Button};
+use super::{Manager, Outcome, Package, Preview, Write, controls::Button};
 use crate::ui::style::{column, row};
 use crate::ui::vendor::Vendor;
 use gpui_kit::{
@@ -9,23 +9,30 @@ use gpui_kit::{
 use java_manager_core::i18n::text;
 
 impl Manager {
-    fn manager_release(&self, cx: &Context<'_, Self>) -> Div {
+    fn manager_release(&self, narrow: bool, cx: &Context<'_, Self>) -> Div {
         let p = self.colors;
         let u = &self.updates;
         let (message, color) = match &u.manager {
+            Some(Ok(Some(release))) if matches!(u.writing, Some(Write::Manager { .. })) => (
+                format!("{}  →  {}", env!("CARGO_PKG_VERSION"), release.tag()),
+                p.accent,
+            ),
+            Some(Ok(Some(release))) if u.ready.is_some() => {
+                (text::manager_verified(release.tag()), p.accent)
+            }
+            Some(Ok(Some(release))) if release.can_download() => {
+                (text::manager_available(release.tag()), p.accent)
+            }
             None if u.checking() => (text::checking_github().into(), p.muted),
             None => (text::stable_releases().into(), p.muted),
             Some(Err(e)) => (text::github_error(e), p.warn),
             Some(Ok(None)) => (text::no_releases().into(), p.muted),
             Some(Ok(Some(release))) => (text::manual_update(release.tag()), p.accent),
         };
-        row()
+        let mut details = row()
             .gap(px(8.))
-            .px(px(10.))
-            .py(px(6.))
-            .flex_shrink_0()
-            .rounded(px(6.))
-            .bg(rgb(p.panel))
+            .flex_1()
+            .min_w_0()
             .child(
                 p.icon("circle-arrow-up")
                     .size(px(24.))
@@ -40,9 +47,48 @@ impl Manager {
                         env!("CARGO_PKG_VERSION")
                     )))
                     .child(p.caption(message).text_color(rgb(color))),
-            )
-            .when(matches!(u.manager, Some(Ok(Some(_)))), |r| {
-                r.child(self.update_button(Button::Github, cx))
+            );
+        let mut actions = row().flex_shrink_0().gap(px(8.)).flex_wrap();
+        if let Some(Ok(Some(release))) = &u.manager {
+            actions = actions.child(self.update_button(Button::Github, cx));
+            if !u.busy() && release.can_download() {
+                let button = if u.ready.is_some() {
+                    Button::Restart
+                } else {
+                    Button::Download
+                };
+                actions = actions.child(self.update_button(button, cx));
+            }
+        }
+        if narrow {
+            details = details.flex_none();
+        }
+        column()
+            .gap(px(8.))
+            .px(px(10.))
+            .py(px(6.))
+            .flex_shrink_0()
+            .rounded(px(6.))
+            .bg(rgb(p.panel))
+            .child(if narrow && matches!(u.manager, Some(Ok(Some(_)))) {
+                column().gap(px(6.)).child(details).child(actions)
+            } else {
+                row().gap(px(8.)).child(details).child(actions)
+            })
+            .when_some(u.download_error.as_ref(), |card, error| {
+                card.child(div().text_color(rgb(p.warn)).child(error.clone()))
+            })
+            .when_some(u.reverted, |card, reason| {
+                card.child(
+                    row()
+                        .gap(px(8.))
+                        .text_color(rgb(p.warn))
+                        .child(p.icon("triangle-alert").text_color(rgb(p.warn)))
+                        .child(div().flex_1().child(format!(
+                            "{} {reason}",
+                            text::manager_reverted(env!("CARGO_PKG_VERSION"))
+                        ))),
+                )
             })
     }
 
@@ -307,7 +353,13 @@ impl Manager {
                             .child(text::updates()),
                     )
                     .child(if u.busy() {
-                        p.caption(if u.writing.is_some() {
+                        p.caption(if let Some(Write::Manager { progress, .. }) = &u.writing {
+                            if progress.stage() == java_manager_packages::InstallStage::Verify {
+                                text::stage_verify()
+                            } else {
+                                text::manager_downloading()
+                            }
+                        } else if u.writing.is_some() {
                             text::replacing()
                         } else if u.checking() {
                             text::checking_versions()
@@ -318,7 +370,7 @@ impl Manager {
                         row().child(self.update_button(Button::Check, cx))
                     }),
             )
-            .child(self.manager_release(cx));
+            .child(self.manager_release(narrow, cx));
         if let Some(result) = &u.result {
             body = body.child(self.update_status(result));
         }

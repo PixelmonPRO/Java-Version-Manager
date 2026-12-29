@@ -35,16 +35,20 @@ try {
                 $entry.LastWriteTime.DateTime -ne [datetime]::new(2000, 1, 1)) {
                 throw "Unexpected name, order or timestamp for $($entry.FullName)"
             }
+            if ($entry.FullName.StartsWith("$prefix/src/", [StringComparison]::OrdinalIgnoreCase) -or
+                $entry.FullName -in "$prefix/.github/workflows/legacy-release.yml", "$prefix/packaging/windows/legacy.ps1",
+                    "$prefix/packaging/windows/test-legacy.ps1", "$prefix/scripts/ci/legacy-files.psd1") {
+                throw "Archived PowerShell implementation in source ZIP: $($entry.FullName)"
+            }
             $previous = $entry.FullName
         }
-        foreach ($path in 'Cargo.lock', 'src/config.json', 'version.json', 'docs/RELEASE.md',
+        foreach ($path in 'Cargo.lock', 'version.json', 'docs/RELEASE.md',
             'docs/images/manager.png', '.github/workflows/build.yml', '.github/workflows/release.yml',
             'README.md', 'README.ru.md', 'docs/README.md', 'docs/legacy/README.md', 'crates/app/assets/java-manager.svg',
             'scripts/check-docs.ps1', 'scripts/test-docs.ps1', 'packaging/windows/verify.ps1',
             'packaging/windows/authenticode.ps1', 'packaging/windows/test-authenticode.ps1',
             'scripts/ci/source-files.psd1', 'scripts/ci/portable-files.psd1', 'scripts/ci/check-bundle.ps1',
             'scripts/ci/check-build-hashes.ps1', 'scripts/ci/test-build-hashes.ps1', 'scripts/ci/test-release.ps1',
-            'packaging/windows/legacy.ps1', 'packaging/windows/test-legacy.ps1', '.github/workflows/legacy-release.yml',
             'packaging/windows/manager.rc', 'packaging/windows/resources.rs') {
             if (!$archive.GetEntry("$prefix/$path")) { throw "Missing $path" }
         }
@@ -61,7 +65,7 @@ try {
     if (Test-Path -LiteralPath (Join-Path $root '.git')) { throw 'Unexpected Git metadata' }
     & (Join-Path $root 'scripts/check-docs.ps1')
     foreach ($path in '.git/config', '.local/report', '.env', 'target/debug/test.exe', 'settings.json',
-        'scripts/local.txt', 'scripts/local.py', 'crates/core/locales/private.json',
+        'src/setup.bat', 'src/set-java.ps1', 'src/config.json', 'scripts/local.txt', 'scripts/local.py', 'crates/core/locales/private.json',
         'docs/private.md', 'docs/images/private.png', 'crates/app/src/draft.rs', 'src/secret.key', 'packaging/windows/private.ps1') {
         $file = Join-Path $root $path
         [void][Directory]::CreateDirectory([Path]::GetDirectoryName($file))

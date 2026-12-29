@@ -44,6 +44,11 @@ foreach ($doc in $guides) {
 
 $portable = @('CHANGELOG.md', 'docs/SETTINGS.md', 'docs/IDE.md', 'docs/ACTIVATION.md',
     'docs/PACKAGES.md', 'docs/RUST-MIGRATION.md', 'docs/UPDATES.md')
+$updates = Get-Content -LiteralPath (Join-Path $root 'version.json') -Raw | ConvertFrom-Json
+if ($updates.latestVersion -cne '1.1.5' -or
+    $updates.downloadUrl -cne 'https://github.com/PixelmonPRO/Java-Version-Manager/releases/download/v1.1.5/java-manager.zip') {
+    throw 'Expected version.json to point to the archived PowerShell 1.1.5 release'
+}
 $legacy = 'docs/legacy/README.md'
 $licence = 'LICENSES/CC-BY-NC-4.0.txt'
 if (![File]::ReadAllText((Join-Path $root $legacy)).Contains("(../../$licence)")) {

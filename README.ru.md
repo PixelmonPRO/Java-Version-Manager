@@ -9,14 +9,14 @@
 
 <p align="center">
   <a href="CHANGELOG.md"><img alt="Windows x64 · 2.0.0" src="https://img.shields.io/badge/Windows_x64-2.0.0-13836f"></a>
-  <a href=".github/workflows/ci.yml"><img alt="Windows CI" src="https://img.shields.io/badge/Windows_CI-workflow-375d82"></a>
+  <a href="https://github.com/PixelmonPRO/Java-Version-Manager/actions/workflows/ci.yml"><img alt="Windows CI" src="https://github.com/PixelmonPRO/Java-Version-Manager/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/PixelmonPRO/Java-Version-Manager/releases"><img alt="Загрузки всех выпусков" src="https://img.shields.io/github/downloads/PixelmonPRO/Java-Version-Manager/total?color=13836f&amp;label=all%20downloads"></a>
   <a href="ADDITIONAL-TERMS.txt"><img alt="AGPL-3.0-only + §7" src="https://img.shields.io/badge/license-AGPL--3.0%20%2B%20%C2%A77-375d82"></a>
 </p>
 
 <p align="center">
   <a href="README.md">English</a> · <strong>Русский</strong> · <a href="docs/README.md#пользователям">Документация</a> · <a href="docs/releases/2.0.0.md">Что&nbsp;нового</a><br>
-  <a href="docs/RELEASE.md"><strong>Собрать&nbsp;2.0.0</strong></a> · <a href="https://github.com/PixelmonPRO/Java-Version-Manager/releases">Все&nbsp;выпуски</a> · <a href="docs/legacy/README.md">PowerShell&nbsp;1.x</a>
+  <a href="docs/RELEASE.md"><strong>Собрать&nbsp;2.0.0</strong></a> · <a href="https://github.com/PixelmonPRO/Java-Version-Manager/releases">Все&nbsp;выпуски</a> · <a href="https://github.com/PixelmonPRO/Java-Version-Manager/tree/archive/1.x">Архив&nbsp;1.x</a>
 </p>
 
 <p align="center">Windows x64 · Установщик или переносимая версия · Java устанавливается отдельно</p>
@@ -28,7 +28,7 @@
 
 ## Как попробовать Java 21 и сохранить текущую версию
 
-1. На [странице выпусков](https://github.com/PixelmonPRO/Java-Version-Manager/releases) найдите **v2.0.0** и скачайте установщик `Java-Version-Manager-2.0.0-setup-x64.exe` или переносимый `Java-Version-Manager-2.0.0-windows-x64.zip` вместе с файлом `.sha256`. Если v2.0.0 ещё нет в списке, доступна [сборка из исходников](docs/RELEASE.md). Архив `java-manager.zip` относится к [PowerShell 1.x](docs/legacy/README.md).
+1. На [странице выпусков](https://github.com/PixelmonPRO/Java-Version-Manager/releases) найдите **v2.0.0** и скачайте установщик `Java-Version-Manager-2.0.0-setup-x64.exe` или переносимый `Java-Version-Manager-2.0.0-windows-x64.zip` вместе с файлом `.sha256`. Если v2.0.0 ещё нет в списке, доступна [сборка из исходников](docs/RELEASE.md). Для архивной версии откройте [инструкцию по скачиванию 1.x](docs/legacy/README.md).
 2. [Проверьте SHA-256](packaging/windows/START-RU.txt). Запустите установщик и выберите ярлыки или распакуйте ZIP целиком и откройте **java-manager.exe**. Исполняемые файлы без цифровой подписи.
 3. Нажмите **Ctrl+F**, введите `21` и выберите JDK. Если такой версии ещё нет, откройте **Каталог** через **Ctrl+4** и установите её.
 4. Нажмите **Открыть терминал** и выполните `java -version`. Выбранная версия действует только в этом терминале и запущенных из него программах. Когда закончите, закройте окно.
@@ -65,6 +65,7 @@
 
 - **Каталог** позволяет выбрать версию Java, JDK или JRE и поддержку JavaFX. Набор сборок зависит от поставщика. Перед установкой проверьте адрес архива, контрольную сумму и папку назначения.
 - **Обновления** проверяют найденные установки по **Ctrl+5**, затем **F5**. Для внешней Java предлагается отдельная копия. Пакет менеджера можно заменить и при наличии резервной копии откатить.
+- **Обновление менеджера** доступно на той же вкладке. Нажмите **Скачать обновление**. После проверки SHA-256 и аттестации GitHub нажмите **Обновить и перезапустить**. [Подробнее об откате](docs/UPDATES.md).
 - **Корзина** хранит удалённые копии из менеджера. Откройте её через **Ctrl+8**. Клавиша **Enter** показывает план восстановления, а **Delete** открывает отдельное подтверждение безвозвратного удаления.
 
 ## Из PowerShell
