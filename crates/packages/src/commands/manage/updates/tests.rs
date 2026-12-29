@@ -117,7 +117,7 @@ fn update_archive(root: &Path) -> io::Result<(PathBuf, String)> {
     writer.start_file("release", SimpleFileOptions::default())?;
     writer.write_all(b"JAVA_VERSION=21.0.10\nJAVA_RUNTIME_VERSION=21.0.10+2-LTS")?;
     writer.finish()?;
-    let digest = format!("{:x}", Sha256::digest(fs::read(&archive)?));
+    let digest = hex::encode(Sha256::digest(fs::read(&archive)?));
     Ok((archive, digest))
 }
 

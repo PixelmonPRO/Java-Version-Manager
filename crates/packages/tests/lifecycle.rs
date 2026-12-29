@@ -93,7 +93,7 @@ fn package(
         None => {}
     }
     writer.finish()?;
-    let hash = format!("{:x}", Sha256::digest(fs::read(file.path())?));
+    let hash = hex::encode(Sha256::digest(fs::read(file.path())?));
     Ok((file, hash))
 }
 
@@ -391,7 +391,7 @@ fn legacy_metadata_cannot_replace_release_in_zip() -> io::Result<()> {
     writer.start_file(".jvm_meta.json", SimpleFileOptions::default())?;
     writer.write_all(b"\xef\xbb\xbf{\"fullVersion\":\"21.0.2\"}")?;
     writer.finish()?;
-    let hash = format!("{:x}", Sha256::digest(fs::read(file.path())?));
+    let hash = hex::encode(Sha256::digest(fs::read(file.path())?));
     let path = file.path().to_string_lossy();
     invoke(dir.path(), &deploy_args("install", &path, &hash), false)?;
     assert!(!dir.path().join("work").exists());

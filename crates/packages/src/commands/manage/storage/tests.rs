@@ -410,7 +410,7 @@ fn catalog_after_purge_preserves_rollback_and_rechecks_alternate_name() -> io::R
         writer.write_all(&fs::read(source.join(file))?)?;
     }
     writer.finish()?;
-    let hash = format!("{:x}", Sha256::digest(fs::read(&archive)?));
+    let hash = hex::encode(Sha256::digest(fs::read(&archive)?));
     let selection = crate::Selection::windows("temurin", 21, "jre", false)?;
     let deploy = |apply| Deployment {
         target: Target {

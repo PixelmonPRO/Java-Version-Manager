@@ -49,7 +49,7 @@ fn deploy(root: &Path, op: &str, version: &str) -> io::Result<()> {
     writer.start_file("release", SimpleFileOptions::default())?;
     writeln!(writer, "JAVA_VERSION={version}")?;
     writer.finish()?;
-    let hash = format!("{:x}", Sha256::digest(fs::read(&zip)?));
+    let hash = hex::encode(Sha256::digest(fs::read(&zip)?));
     invoke(
         root,
         &[op, "--archive", &zip.to_string_lossy(), "--sha256", &hash],

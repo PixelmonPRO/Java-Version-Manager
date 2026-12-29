@@ -48,7 +48,7 @@ fn checksum(sidecar: &[u8], file: &str) -> io::Result<String> {
 }
 
 fn check_hash(bytes: &[u8], expected: &str) -> io::Result<()> {
-    if format!("{:x}", Sha256::digest(bytes)) != expected {
+    if hex::encode(Sha256::digest(bytes)) != expected {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             text::hash_mismatch(),
@@ -202,7 +202,7 @@ mod tests {
         assert!(checksum(line.as_bytes(), "other.zip").is_err());
         assert!(checksum(line.repeat(2).as_bytes(), "manager.zip").is_err());
         assert!(check_hash(b"edited", &hash).is_err());
-        let actual = format!("{:x}", Sha256::digest(b"edited"));
+        let actual = hex::encode(Sha256::digest(b"edited"));
         assert!(validate(b"edited", "v2.0.1", &actual, br#"{"attestations":[]}"#).is_err());
         assert!(bounded(&b"123"[..], 2).is_err());
         Ok(())

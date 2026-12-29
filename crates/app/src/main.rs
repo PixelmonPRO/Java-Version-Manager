@@ -42,14 +42,25 @@ fn main() {
                 }),
                 ..Default::default()
             };
-            let result = if let Some(error) = recovery {
-                gpui_kit::open_window(options, cx, |_, cx| Desktop::recovery(&error, cx)).map(drop)
+            if let Some(error) = recovery {
+                open(options, cx, move |_, cx| Desktop::recovery(&error, cx));
             } else {
-                gpui_kit::open_window(options, cx, Desktop::build).map(drop)
-            };
-            if let Err(error) = result {
-                eprintln!("{}", text::window_error(error));
-                cx.quit();
+                open(options, cx, Desktop::build);
             }
         });
+}
+
+fn open<V: gpui_kit::Render>(
+    options: WindowOptions,
+    cx: &mut gpui_kit::App,
+    build: impl FnOnce(&mut gpui_kit::Window, &mut gpui_kit::App) -> gpui_kit::Entity<V> + 'static,
+) {
+    let window = gpui_kit::open_window(options, cx, build);
+    cx.spawn(async move |cx| {
+        if let Err(error) = window.await {
+            eprintln!("{}", text::window_error(error));
+            cx.update(|app| app.quit());
+        }
+    })
+    .detach();
 }

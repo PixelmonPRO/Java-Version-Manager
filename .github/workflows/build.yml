@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/build.yml'
       - '.github/workflows/release.yml'
+      - 'Cargo.lock'
+      - '**/Cargo.toml'
+      - 'scripts/third-party-notices.ps1'
       - 'packaging/windows/**'
       - 'scripts/ci/**'
   workflow_dispatch:

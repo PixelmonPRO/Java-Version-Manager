@@ -53,7 +53,7 @@ pub(super) fn scan(
         entries: 50_000,
     };
     snapshot.walk(home, stage, DEPTH)?;
-    Ok(format!("{:x}", snapshot.hash.finalize()))
+    Ok(hex::encode(snapshot.hash.finalize()))
 }
 
 struct Snapshot<'a> {
