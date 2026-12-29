@@ -1,4 +1,13 @@
 use super::catalog::fetch_body;
+mod download;
+#[cfg(test)]
+#[path = "manager_release/tests.rs"]
+mod installation_tests;
+mod provenance;
+mod replace;
+mod restart;
+pub use download::ManagerUpdate;
+pub use restart::{apply_manager_update, manager_started};
 use serde::Deserialize;
 use std::{
     io::{self, Read},
@@ -11,9 +20,11 @@ const MAX_BYTES: u64 = 4_000_000;
 const BUDGET: Duration = Duration::from_secs(25);
 
 /// Stable Windows x64 release published in the project's repository.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ManagerRelease {
     tag: String,
+    size: u64,
+    checksum: bool,
 }
 impl ManagerRelease {
     /// Published version tag.
@@ -79,14 +90,28 @@ fn select(releases: Vec<Release>, installed: &str) -> Option<ManagerRelease> {
                 || release.prerelease
                 || parsed < current
                 || (parsed == current && !dev)
-                || !release
-                    .assets
-                    .iter()
-                    .any(|a| a.name == file && a.size > 0 && a.state == "uploaded")
             {
                 return None;
             }
-            Some((parsed, ManagerRelease { tag }))
+            let size = release
+                .assets
+                .iter()
+                .find(|a| a.name == file && a.size > 0 && a.state == "uploaded")?
+                .size;
+            let checksum = tag.starts_with('v')
+                && release.assets.iter().any(|a| {
+                    a.name == format!("{file}.sha256")
+                        && a.state == "uploaded"
+                        && (1..=512).contains(&a.size)
+                });
+            Some((
+                parsed,
+                ManagerRelease {
+                    tag,
+                    size,
+                    checksum,
+                },
+            ))
         })
         .max_by_key(|(key, _)| *key)
         .map(|(_, release)| release)

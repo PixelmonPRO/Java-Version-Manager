@@ -91,9 +91,11 @@ Review paths before confirming a plan with Ctrl+Enter. Esc cancels the plan.
            For external Java, Enter opens the catalog for a separate copy.
            For managed packages, Enter previews an update and R a rollback.
 
-Startup checks are off by default. To update a portable copy, close it,
-verify the new ZIP and extract it to a different folder. Keep the previous
-folder until you have tested the new version. Both use the same user data.
+Startup checks are off by default. In Updates, press F5 and choose Download
+update. After the SHA-256 and GitHub provenance checks, choose Update and
+restart. Both installed and portable copies keep your JDKs and settings.
+If startup fails, the manager attempts to restore the previous files.
+You can also run a newer installer or extract a verified ZIP to a new folder.
 Deleting the program folder leaves separately installed JDKs and settings.
 
 PowerShell

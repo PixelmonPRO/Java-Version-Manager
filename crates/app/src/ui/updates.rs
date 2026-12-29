@@ -8,7 +8,7 @@ use super::{
 };
 use gpui_kit::{AppContext as _, Context, ScrollHandle};
 use installed::{Java, Outcome, Package};
-use java_manager_packages::{InstallProgress, ManagerRelease, manager_update};
+use java_manager_packages::{InstallProgress, ManagerRelease, ManagerUpdate, manager_update};
 use std::{io, path::Path};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -17,6 +17,10 @@ enum Preview {
     Rollback,
 }
 enum Write {
+    Manager {
+        progress: InstallProgress,
+        build: Build,
+    },
     Update {
         progress: InstallProgress,
         build: Build,
@@ -36,6 +40,9 @@ pub(super) struct Updates {
     packages: Vec<Package>,
     errors: Vec<String>,
     manager: Option<io::Result<Option<ManagerRelease>>>,
+    ready: Option<ManagerUpdate>,
+    pub(super) reverted: bool,
+    download_error: Option<String>,
     selected: usize,
     preview: Option<Preview>,
     scroll: ScrollHandle,
@@ -51,10 +58,12 @@ impl Updates {
         if let Some(action) = &self.writing {
             return Some(match action {
                 Write::Rollback => Activity::message(text::rolling_back()),
-                Write::Update { progress, build } => Activity::Transfer(Transfer {
-                    build: build.clone(),
-                    stage: Some(progress.stage()),
-                }),
+                Write::Manager { progress, build } | Write::Update { progress, build } => {
+                    Activity::Transfer(Transfer {
+                        build: build.clone(),
+                        stage: Some(progress.stage()),
+                    })
+                }
             });
         }
         if self.reading {
@@ -83,7 +92,7 @@ impl Updates {
     fn selected(&self) -> Option<&Package> {
         self.packages.get(self.selected)
     }
-    const fn busy(&self) -> bool {
+    pub(super) const fn busy(&self) -> bool {
         self.writing.is_some() || self.reading || self.checking()
     }
     const fn checking(&self) -> bool {
@@ -233,7 +242,74 @@ impl Manager {
             return;
         }
         self.updates.result = None;
+        self.updates.ready = None;
+        self.updates.download_error = None;
         self.read_updates(true, cx);
+    }
+    fn download_manager(&mut self, cx: &mut Context<'_, Self>) {
+        let u = &mut self.updates;
+        if u.busy() || u.ready.is_some() || u.preview.is_some() {
+            return;
+        }
+        let Some(Ok(Some(release))) = &u.manager else {
+            return;
+        };
+        if !release.can_download() {
+            return;
+        }
+        let release = release.clone();
+        let progress = InstallProgress::default();
+        u.writing = Some(Write::Manager {
+            progress: progress.clone(),
+            build: Build::manager(release.tag()),
+        });
+        u.result = None;
+        u.download_error = None;
+        u.reverted = false;
+        let ticker = super::activity::refresh_progress(cx);
+        let job = cx.background_spawn(async move { release.download(&progress) });
+        cx.spawn(async move |this, cx| {
+            let result = job.await;
+            drop(ticker);
+            if let Some(entity) = this.upgrade() {
+                entity.update(cx, |state, cx| {
+                    state.updates.writing = None;
+                    match result {
+                        Ok(update) => state.updates.ready = Some(update),
+                        Err(e) => {
+                            state.updates.download_error = Some(match e.kind() {
+                                io::ErrorKind::InvalidInput | io::ErrorKind::InvalidData => {
+                                    e.to_string()
+                                }
+                                _ => text::manager_failed().into(),
+                            });
+                        }
+                    }
+                    cx.notify();
+                });
+            }
+        })
+        .detach();
+        cx.notify();
+    }
+    fn restart_manager(&mut self, cx: &Context<'_, Self>) {
+        if self.updates.busy() || self.updates.preview.is_some() {
+            return;
+        }
+        if self.catalog.transfer().is_some()
+            || self.storage.activity().is_some()
+            || self.environment.activity().is_some()
+            || self.project_busy
+        {
+            self.updates.download_error = Some(text::manager_wait().into());
+            return;
+        }
+        if let Some(update) = self.updates.ready.take() {
+            match update.restart() {
+                Ok(()) => cx.quit(),
+                Err(_) => self.updates.download_error = Some(text::manager_failed().into()),
+            }
+        }
     }
     fn read_updates(&mut self, online: bool, cx: &mut Context<'_, Self>) {
         let updates = &mut self.updates;

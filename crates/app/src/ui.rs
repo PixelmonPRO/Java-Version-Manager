@@ -146,6 +146,25 @@ struct Manager {
 impl Manager {
     fn new(window: &mut Window, cx: &mut Context<'_, Self>) -> Self {
         let settings = settings::Settings::load();
+        cx.on_next_frame(window, |_, _, cx| {
+            let result = cx.background_spawn(async { java_manager_packages::manager_started() });
+            cx.spawn(async move |this, cx| {
+                if let Some(success) = result.await
+                    && let Some(entity) = this.upgrade()
+                {
+                    entity.update(cx, |state, cx| {
+                        if success {
+                            state.notice = Some(text::manager_updated(env!("CARGO_PKG_VERSION")));
+                        } else {
+                            state.updates.reverted = true;
+                            state.page = Page::Updates;
+                        }
+                        cx.notify();
+                    });
+                }
+            })
+            .detach();
+        });
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(text::search_java()));
         cx.subscribe(&search, |this, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
@@ -282,5 +301,37 @@ impl super::Desktop {
         cx: &mut App,
     ) -> Entity<impl gpui_kit::Render + use<>> {
         cx.new(|cx| Manager::new(window, cx))
+    }
+
+    pub(super) fn recovery(
+        error: &io::Error,
+        cx: &mut App,
+    ) -> Entity<impl gpui_kit::Render + use<>> {
+        struct Recovery(String);
+        impl gpui_kit::Render for Recovery {
+            fn render(
+                &mut self,
+                _: &mut Window,
+                _: &mut Context<'_, Self>,
+            ) -> impl gpui_kit::IntoElement {
+                use gpui_kit::{ParentElement as _, Styled as _, div, px, rgb};
+                let p = Palette::DARK;
+                style::column()
+                    .size_full()
+                    .bg(rgb(p.bg))
+                    .text_color(rgb(p.fg))
+                    .p(px(28.))
+                    .gap(px(16.))
+                    .child(div().text_size(px(22.)).child("Java Version Manager"))
+                    .child(
+                        div()
+                            .text_color(rgb(p.warn))
+                            .child(text::manager_recovery()),
+                    )
+                    .child(self.0.clone())
+            }
+        }
+        drop(settings::Settings::load());
+        cx.new(|_| Recovery(error.to_string()))
     }
 }

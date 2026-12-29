@@ -65,6 +65,7 @@ Select a screenshot to see it at full size.
 
 - **Catalog** filters by Java version, JDK or JRE, and JavaFX support. Availability depends on the vendor. Check the archive URL, checksum and destination before installing.
 - **Updates** checks detected installations with **Ctrl+5**, then **F5**. An external JDK gets a separate installation. Managed packages can be updated in place and rolled back when a backup exists.
+- **Manager updates** work for installed and portable copies. Choose **Download update** on the same tab. After SHA-256 and GitHub provenance checks, select **Update and restart**. Startup checks are optional.
 - **Trash** holds managed copies. **Ctrl+8** opens it. **Enter** previews recovery. **Delete** opens a separate confirmation for permanent removal.
 
 ## From PowerShell

@@ -33,8 +33,36 @@ jobs:
       require_authenticode: ${{ vars.JVM_REQUIRE_AUTHENTICODE != '' && vars.JVM_REQUIRE_AUTHENTICODE != 'false' }}
       certificate_thumbprint: ${{ vars.JVM_RELEASE_CERTIFICATE_THUMBPRINT }}
 
-  draft:
+  verify-update:
     needs: build
+    strategy:
+      matrix:
+        client: ${{ fromJSON(github.ref_name == 'v2.0.0' && '["current"]' || '["current","v2.0.0"]') }}
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.client == 'current' && github.sha || 'refs/tags/v2.0.0' }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Java-Version-Manager-windows-candidate
+          path: assets
+      - name: Check the tagged ZIP with the desktop updater
+        shell: pwsh
+        env:
+          CARGO_PROFILE_DEV_DEBUG: '0'
+        run: |
+          $env:JVM_RELEASE_ASSETS = (Resolve-Path -LiteralPath assets).Path
+          $result = cargo test --locked -p java-manager-packages --lib verify_tagged_manager_archive -- --ignored
+          $result
+          if ($LASTEXITCODE -or !($result -match 'test result: ok\. 1 passed')) {
+            throw 'The desktop updater must accept the attested release ZIP.'
+          }
+
+  draft:
+    needs: [build, verify-update]
     if: startsWith(github.ref, 'refs/tags/v2.')
     permissions:
       contents: write

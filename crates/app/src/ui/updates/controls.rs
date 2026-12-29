@@ -16,6 +16,8 @@ pub(super) enum Button {
     Catalog,
     Separate(usize),
     Github,
+    Download,
+    Restart,
     Plan(usize, Preview),
     Cancel,
     Confirm(Preview),
@@ -41,6 +43,11 @@ impl Manager {
             }
             Button::Catalog => (text::open_catalog(), "package-plus", false),
             Button::Github => (text::github_key(), "external-link", false),
+            Button::Download if self.updates.reverted || self.updates.download_error.is_some() => {
+                (text::manager_retry(), "refresh-cw", true)
+            }
+            Button::Download => (text::manager_download(), "download", true),
+            Button::Restart => (text::manager_restart(), "refresh-cw", true),
             Button::Plan(_, Preview::Update) => (text::update(), "download", true),
             Button::Plan(_, Preview::Rollback) => (text::rollback(), "rotate-ccw", false),
             Button::Cancel => (text::cancel_key(), "x", false),
@@ -84,6 +91,8 @@ impl Manager {
                 this.focus.focus(window, cx);
                 match action {
                     Button::Check => this.check_updates(cx),
+                    Button::Download => this.download_manager(cx),
+                    Button::Restart => this.restart_manager(cx),
                     Button::Separate(i) => this.open_update(i),
                     Button::Catalog => this.act(Action::Tab(Page::Catalog), window, cx),
                     Button::Github => {

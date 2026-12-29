@@ -228,6 +228,7 @@ impl Manager {
             Page::Catalog => "Windows x64".into(),
             Page::Diagnostics => text::windows_env().into(),
             Page::Updates if self.updates.previewing() => text::escape_cancel().into(),
+            Page::Updates if self.updates.busy() => String::new(),
             Page::Updates => text::check_updates_key().into(),
             Page::Settings => text::tab_keys().into(),
         });

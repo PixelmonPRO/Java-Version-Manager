@@ -27,6 +27,7 @@
     'crates/packages/src/commands' = 'archive.rs catalog.rs manage.rs manager_release.rs preview_tests.rs progress.rs'
     'crates/packages/src/commands/archive' = 'windows.rs'
     'crates/packages/src/commands/catalog' = 'liberica.rs'
+    'crates/packages/src/commands/manager_release' = 'download.rs provenance.rs replace.rs restart.rs tests.rs'
     'crates/packages/src/commands/manage' = 'storage.rs updates.rs'
     'crates/packages/src/commands/manage/storage' = 'purge.rs references.rs tests.rs tree.rs'
     'crates/packages/src/commands/manage/updates' = 'external.rs imported.rs tests.rs version.rs'

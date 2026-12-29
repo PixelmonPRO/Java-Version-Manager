@@ -83,8 +83,12 @@ try {
         $flags += @("--remap-path-prefix=$env:CARGO_HOME=/cargo", "--remap-path-prefix=$($env:CARGO_HOME.Replace('\','/'))=/cargo")
     }
     $previousFlags = $env:CARGO_ENCODED_RUSTFLAGS
+    $previousCl = $env:CL
     try {
         $env:CARGO_ENCODED_RUSTFLAGS = $flags -join [char]31
+        $cargoRoot = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+        $cargoRoot = [Path]::GetFullPath($cargoRoot).TrimEnd('\')
+        $env:CL = "$previousCl /experimental:deterministic `"/pathmap:$cargoRoot=/cargo`" `"/pathmap:$PWD=/workspace`""
         $messages = cargo build --locked --workspace --release --message-format=json-render-diagnostics
         if ($LASTEXITCODE -ne 0) { throw 'Release build failed.' }
         # A configured build.target can leave stale files in the native release directory.
@@ -99,6 +103,7 @@ try {
         }
     } finally {
         $env:CARGO_ENCODED_RUSTFLAGS = $previousFlags
+        $env:CL = $previousCl
     }
 
     $files = Import-PowerShellDataFile -LiteralPath (Join-Path $PWD 'scripts/ci/portable-files.psd1')

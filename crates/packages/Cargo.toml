@@ -16,12 +16,15 @@ clap = { version = "4", features = ["derive"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.10"
+sigstore-verify = { version = "0.18", default-features = false, features = ["aws-lc-rs"] }
 tempfile = "3"
 ureq = "3.5"
 zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [target.'cfg(windows)'.dependencies]
+aws-lc-rs = { version = "1.20", features = ["prebuilt-nasm"] }
 fs_at = "=0.2.1"
+winreg = { version = "0.56", features = ["transactions"] }
 
 [lints]
 workspace = true
