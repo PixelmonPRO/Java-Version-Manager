@@ -57,7 +57,7 @@ try {
     if (!$qr.Contains('Copyright (c) Project Nayuki') -or !$qr.Contains('Permission is hereby granted')) {
         throw 'Missing qrcodegen source licence.'
     }
-    if ('taffy 0.15.1' -notin $dependencies -or 'seahash 4.1.0' -notin $dependencies) {
+    if ('taffy 0.16.1' -notin $dependencies -or 'seahash 4.1.0' -notin $dependencies) {
         throw 'Review upstream Taffy and SeaHash attributions after dependency changes.'
     }
     $java = [IO.File]::ReadAllText((Join-Path $PWD 'JAVA-DISTRIBUTIONS.txt')).TrimEnd()
@@ -92,7 +92,7 @@ try {
         'rust-i18n-macro and rust-i18n-support'
         (Get-CrateFile rust-i18n LICENSE)
         'seahash - MIT - authors listed in Cargo.toml: ticki and Tom Almeida'
-        'taffy - MIT - https://github.com/DioxusLabs/taffy/blob/0064bd54cbe38bf1d8bcd6ec6ab0704d45fb048a/LICENSE'
+        'taffy - MIT - https://github.com/DioxusLabs/taffy/blob/d0ab9cf7344d702d2d24774d31e5237bde989c14/LICENSE'
         'Copyright (c) 2018 Visly Inc.'
         'Copyright (c) 2026 Taffy Authors'
         ''

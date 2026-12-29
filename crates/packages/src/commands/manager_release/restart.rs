@@ -75,13 +75,8 @@ impl ManagerUpdate {
 }
 
 fn same_file(left: &Path, right: &Path) -> io::Result<bool> {
-    use sha2::{Digest as _, Sha256};
-    let digest = |path: &Path| {
-        let mut hash = Sha256::new();
-        io::copy(&mut File::open(path)?, &mut hash)?;
-        Ok::<_, io::Error>(hash.finalize())
-    };
-    Ok(digest(left)? == digest(right)?)
+    use super::super::archive::sha256;
+    Ok(sha256(File::open(left)?)? == sha256(File::open(right)?)?)
 }
 
 fn wait_until(timeout: Duration, mut check: impl FnMut() -> io::Result<bool>) -> io::Result<()> {
