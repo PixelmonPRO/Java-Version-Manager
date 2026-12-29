@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1104" height="172" viewBox="0 0 1104 172" role="img" aria-labelledby="wordmark">
+  <title id="wordmark">Java Version Manager</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.81" y2="1">
+      <stop stop-color="#173c42"/>
+      <stop offset="1" stop-color="#0b1f28"/>
+    </linearGradient>
+    <linearGradient id="stem" x1="0" y1="0" x2="0.9" y2="1">
+      <stop stop-color="#aeffe5"/>
+      <stop offset="1" stop-color="#43dbb5"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="1" y2="0.2">
+      <stop stop-color="#0c222b"/>
+      <stop offset=".57" stop-color="#122f35"/>
+      <stop offset="1" stop-color="#103539"/>
+    </linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1.1" fill="#255059"/>
+    </pattern>
+  </defs>
+  <rect width="1104" height="172" rx="22" fill="url(#paper)"/>
+  <rect width="1104" height="172" rx="22" fill="url(#dots)" opacity=".47"/>
+  <g fill="none" stroke="#255059" stroke-width="3">
+    <path d="M0 48h80q12 0 25 13l14 14q11 11 23 11h46M0 124h80q12 0 25-13l14-14q11-11 23-11"/>
+    <path d="M900 86h38q12 0 23-11l14-14q13-13 25-13h104M938 86q12 0 23 11l14 14q13 13 25 13h104"/>
+    <path d="M0 86h186M901 86h203" stroke="#81f5d6"/>
+  </g>
+  <g fill="#0c222b" stroke="#255059" stroke-width="3">
+    <circle cx="57" cy="48" r="6"/><circle cx="57" cy="124" r="6"/>
+    <circle cx="1025" cy="48" r="6"/><circle cx="1025" cy="124" r="6"/>
+  </g>
+  <g fill="#81f5d6"><circle cx="86" cy="86" r="7"/><circle cx="997" cy="86" r="7"/></g>
+  <g transform="translate(211 40) scale(1.4375)">
+  <rect width="64" height="64" rx="15" fill="url(#tile)"/>
+  <path d="M21 11h34l-6 8H15z" fill="#52c4c0"/>
+  <path d="M15 23h34l-6 8v9a15 15 0 0 1-30 0h9a6 6 0 0 0 12 0v-9H9z" fill="url(#stem)"/>
+  </g>
+  <text x="331" y="105" font-family="Segoe UI, Arial, sans-serif" font-size="55" font-weight="700" letter-spacing="-1.6" fill="#effffb">Java Version Manager</text>
+</svg>

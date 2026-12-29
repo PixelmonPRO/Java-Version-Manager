@@ -1,0 +1,55 @@
+name: Bug report
+description: Report unexpected behavior in Java Version Manager on Windows.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a possible vulnerability, follow the [private reporting instructions](https://github.com/PixelmonPRO/Java-Version-Manager/blob/main/SECURITY.md).
+        Remove personal paths, credentials and project names before posting. Use examples such as `D:\Java\jdk-21`.
+  - type: input
+    id: version
+    attributes:
+      label: Manager version
+      description: Include the exact version or source revision and where the build came from.
+    validations:
+      required: true
+  - type: dropdown
+    id: interface
+    attributes:
+      label: Where did the problem occur?
+      options:
+        - Desktop app (2.x)
+        - Command line (2.x)
+        - PowerShell (1.x)
+        - Packaging or documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows and Java
+      description: Include your Windows version and architecture. Add the Java vendor, JDK or JRE and version if relevant.
+      placeholder: Windows 11 x64, Temurin JDK 21
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start from a known state. Include the relevant keys, menu choices or redacted command.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Actual result
+      description: Include a short redacted error message if available. Keep full logs, settings and environment dumps private.
+    validations:
+      required: true
