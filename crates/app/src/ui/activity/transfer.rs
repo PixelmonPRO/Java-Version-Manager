@@ -21,14 +21,22 @@ pub(in crate::ui) struct Build {
     pub(super) vendor: Vendor,
     pub(super) title: SharedString,
     pub(super) page: Page,
+    pub(super) manager: bool,
 }
 
 impl Build {
+    pub(in crate::ui) fn manager(version: &str) -> Self {
+        Self {
+            manager: true,
+            ..Self::update("Java Version Manager", version)
+        }
+    }
     pub(in crate::ui) fn update(label: &str, version: &str) -> Self {
         Self {
             vendor: Vendor::named(label),
             title: format!("{label} · {version}").into(),
             page: Page::Updates,
+            manager: false,
         }
     }
 }
@@ -58,12 +66,16 @@ impl Transfer {
                 vendor: Vendor::named(choice.vendor),
                 title: Self::catalog_title(choice).into(),
                 page: Page::Catalog,
+                manager: false,
             },
             stage,
         }
     }
 
     pub(super) fn details(&self) -> (u8, String) {
+        if self.build.manager && self.stage == Some(InstallStage::Verify) {
+            return (2, text::manager_verifying().into());
+        }
         self.stage
             .map_or_else(|| (0, text::looking_up().into()), stage_details)
     }

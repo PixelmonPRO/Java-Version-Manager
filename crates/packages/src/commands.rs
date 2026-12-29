@@ -247,7 +247,9 @@ mod archive;
 mod catalog;
 mod manager_release;
 mod progress;
-pub use manager_release::{ManagerRelease, manager_update};
+pub use manager_release::{
+    ManagerRelease, ManagerUpdate, apply_manager_update, manager_started, manager_update,
+};
 pub use progress::{InstallProgress, InstallStage};
 mod manage;
 pub use manage::storage::{StorageAction, StoragePlan, is_managed_home, removed_java};

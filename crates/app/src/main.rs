@@ -10,9 +10,14 @@ use gpui_kit::{
     px, size,
 };
 fn main() {
+    let recovery = match java_manager_packages::apply_manager_update() {
+        Ok(true) => return,
+        Ok(false) => None,
+        Err(error) => Some(error),
+    };
     gpui_kit::application()
         .with_assets(gpui_kit::assets::AllAssets)
-        .run(|cx| {
+        .run(move |cx| {
             gpui_kit::init(cx);
             Theme::update(cx, |theme| {
                 let colors = &mut std::rc::Rc::make_mut(&mut theme.dark_theme).colors;
@@ -37,7 +42,12 @@ fn main() {
                 }),
                 ..Default::default()
             };
-            if let Err(error) = gpui_kit::open_window(options, cx, Desktop::build) {
+            let result = if let Some(error) = recovery {
+                gpui_kit::open_window(options, cx, |_, cx| Desktop::recovery(&error, cx)).map(drop)
+            } else {
+                gpui_kit::open_window(options, cx, Desktop::build).map(drop)
+            };
+            if let Err(error) = result {
                 eprintln!("{}", text::window_error(error));
                 cx.quit();
             }

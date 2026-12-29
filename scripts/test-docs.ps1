@@ -31,6 +31,7 @@ try {
         'docs/PACKAGES.md', 'docs/RUST-MIGRATION.md', 'docs/UPDATES.md', 'docs/RELEASE.md') {
         Set-TestFile $path '# 2.0.0'
     }
+    Set-TestFile 'version.json' '{"latestVersion":"1.1.5","downloadUrl":"https://github.com/PixelmonPRO/Java-Version-Manager/releases/download/v1.1.5/java-manager.zip"}'
     Set-TestFile 'docs/legacy/README.md' '[CC BY-NC 4.0](../../LICENSES/CC-BY-NC-4.0.txt)'
     Set-TestFile 'LICENSES/CC-BY-NC-4.0.txt' 'test'
     Set-TestFile 'docs/guides/example.md' '# Язык окна'
@@ -61,6 +62,8 @@ $zip = 'Java-Version-Manager-2.0.0-windows-x64.zip'
     Assert-DocsFailure 'docs/guides/example.md' "# Язык окна`n`n![example](missing.png)" 'missing.png'
     Assert-DocsFailure 'docs/README.md' ($heading + '[example](guides/example.md#missing)') 'Missing anchor'
     Assert-DocsFailure 'docs/IDE.md' '[repo](../README.md)' 'Offline link'
+    Assert-DocsFailure 'version.json' '{"latestVersion":"2.0.0","downloadUrl":"https://github.com/PixelmonPRO/Java-Version-Manager/releases/download/v1.1.5/java-manager.zip"}' 'Expected version.json'
+    Assert-DocsFailure 'version.json' '{"latestVersion":"1.1.5","downloadUrl":"https://github.com/PixelmonPRO/Java-Version-Manager/releases/latest/download/java-manager.zip"}' 'Expected version.json'
     Assert-DocsFailure 'docs/legacy/README.md' '[repo](../../README.md)' 'Missing legacy licence link'
     foreach ($path in 'README.md', 'README.ru.md', 'packaging/windows/START-RU.txt', 'packaging/windows/START-EN.txt') {
         Assert-DocsFailure $path '12.0.0' 'Version 2.0.0 missing'

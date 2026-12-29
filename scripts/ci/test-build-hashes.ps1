@@ -26,13 +26,12 @@ try {
         SourceHash = (Get-FileHash -LiteralPath $src).Hash
     }
     & $test @expected
-    $legacy = Join-Path $temp 'java-manager.zip'
-    [File]::WriteAllText($legacy, 'legacy build')
-    $hash = (Get-FileHash -LiteralPath $legacy).Hash
-    & $test -Directory $temp -Version '1.1.5' -LegacyHash $hash
-    Assert-Failure 'Expected a stable 1.x version' { & $test -Directory $temp -Version '2.0.0' -LegacyHash $hash }
-    [File]::AppendAllText($legacy, 'changed')
-    Assert-Failure 'Build SHA-256 mismatch' { & $test -Directory $temp -Version '1.1.5' -LegacyHash $hash }
+    try {
+        & $test -Version '1.1.5' -Directory $temp -WindowsHash $expected.WindowsHash -SourceHash $expected.SourceHash
+        throw 'Accepted an archived version'
+    } catch [System.Management.Automation.ParameterBindingException] {
+        'PASS rejected an archived version'
+    }
     Assert-Failure 'Build SHA-256 mismatch' {
         & $test -Version '2.0.0' -Directory $temp -SourceHash $expected.WindowsHash -WindowsHash $expected.SourceHash
     }

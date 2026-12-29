@@ -36,6 +36,7 @@ impl Manager {
             (text::updates(), "Ctrl+5")
         };
         let (step, description) = transfer.details();
+        let steps = if transfer.build.manager { 2 } else { STEPS };
         let percentage = transfer.percentage();
         let label = format!("{} · {description}", transfer.build.title);
         let heading = row()
@@ -69,7 +70,12 @@ impl Manager {
                     .text_color(rgb(p.accent)),
             )
             .when(step > 0, |r| {
-                r.child(p.caption(format!("{step}/{STEPS}")).flex_shrink_0())
+                let label = if transfer.build.manager {
+                    text::manager_step(step, steps)
+                } else {
+                    format!("{step}/{steps}")
+                };
+                r.child(p.caption(label).flex_shrink_0())
             });
         let body = row()
             .id("transfer-banner")
@@ -77,7 +83,16 @@ impl Manager {
             .gap(px(8.))
             .px(px(12.))
             .bg(rgb(p.selected))
-            .child(transfer.build.vendor.badge(p, 28.))
+            .when(transfer.build.manager, |r| {
+                r.child(
+                    gpui_kit::img(std::sync::Arc::clone(&crate::ui::shell::BRAND))
+                        .size(px(28.))
+                        .rounded(px(7.)),
+                )
+            })
+            .when(!transfer.build.manager, |r| {
+                r.child(transfer.build.vendor.badge(p, 28.))
+            })
             .child(column().flex_1().child(heading).child(details))
             .when(self.can_open_transfer(target), |r| {
                 r.role(gpui_kit::Role::Button)

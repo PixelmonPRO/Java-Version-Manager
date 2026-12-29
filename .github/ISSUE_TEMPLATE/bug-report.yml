@@ -20,7 +20,7 @@ body:
       options:
         - Desktop app (2.x)
         - Command line (2.x)
-        - PowerShell (1.x)
+        - Migration from PowerShell 1.x
         - Packaging or documentation
         - Other
     validations:

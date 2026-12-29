@@ -50,7 +50,6 @@ try {
     & "$PSScriptRoot/../../scripts/check-docs.ps1"
     & "$PSScriptRoot/../../scripts/test-docs.ps1"
     & "$PSScriptRoot/../../scripts/ci/test-build-hashes.ps1"
-    & "$PSScriptRoot/test-legacy.ps1"
     & "$PSScriptRoot/test-authenticode.ps1"
     Invoke-CheckedCargo fmt --all '--' --check
     $testDir = Join-Path $PWD 'target/gui-dev'

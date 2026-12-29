@@ -228,6 +228,7 @@ impl Manager {
             Page::Catalog => "Windows x64".into(),
             Page::Diagnostics => text::windows_env().into(),
             Page::Updates if self.updates.previewing() => text::escape_cancel().into(),
+            Page::Updates if self.updates.busy() => String::new(),
             Page::Updates => text::check_updates_key().into(),
             Page::Settings => text::tab_keys().into(),
         });
@@ -284,6 +285,28 @@ impl Manager {
 impl Render for Manager {
     fn render(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
         let p = self.colors;
+        if self.updates.restarting() {
+            return column()
+                .id("manager")
+                .size_full()
+                .items_center()
+                .justify_center()
+                .bg(rgb(p.bg))
+                .text_color(rgb(p.fg))
+                .gap(px(14.))
+                .child(img(Arc::clone(&BRAND)).size(px(56.)).rounded(px(14.)))
+                .child("Java Version Manager")
+                .child(
+                    row()
+                        .gap(px(8.))
+                        .text_color(rgb(p.accent))
+                        .child(
+                            gpui_kit::component::spinner::Spinner::new()
+                                .color(rgb(p.accent).into()),
+                        )
+                        .child(text::replacing()),
+                );
+        }
         let narrow = window.viewport_size().width < px(880.);
         let report = match (self.page, &self.data) {
             (Page::Inventory, Some(Ok(_))) => None,

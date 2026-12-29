@@ -30,6 +30,5 @@ jobs:
       - run: ./scripts/ci/test-release.ps1
       - run: ./packaging/windows/test-portable.ps1
       - run: ./packaging/windows/test-authenticode.ps1
-      - run: ./packaging/windows/test-legacy.ps1
       - run: ./packaging/windows/test-source.ps1
       - run: ./scripts/test-docs.ps1
