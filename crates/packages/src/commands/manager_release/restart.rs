@@ -42,7 +42,9 @@ impl ManagerUpdate {
     /// Returns a launch error before giving up ownership of the staging folder.
     pub fn restart(self) -> io::Result<()> {
         let root = self.stage.path().parent().ok_or(ErrorKind::NotFound)?;
-        let lock = reserve(root)?;
+        if present(&root.join(LOCK))? {
+            return Err(ErrorKind::AlreadyExists.into());
+        }
         let helper = self.stage.path().join(HELPER);
         if !present(self.stage.path())?
             || !present(&helper)?
@@ -50,10 +52,23 @@ impl ManagerUpdate {
         {
             return Err(ErrorKind::InvalidData.into());
         }
-        Command::new(helper)
+        let accepted = self.stage.path().join("accepted");
+        if present(&accepted)? {
+            return Err(ErrorKind::AlreadyExists.into());
+        }
+        let mut worker = Command::new(helper)
             .args([APPLY, &self.tag, &self.hash])
-            .stdin(Stdio::from(lock))
+            .stdin(Stdio::null())
             .spawn()?;
+        let handshake = health(&mut worker, &accepted, Duration::from_secs(5))
+            .and_then(|()| fs::remove_file(&accepted));
+        if let Err(error) = handshake {
+            if worker.try_wait()?.is_none() {
+                worker.kill()?;
+                worker.wait()?;
+            }
+            return Err(error);
+        }
         drop(self.stage.keep());
         Ok(())
     }
@@ -145,9 +160,12 @@ fn run_helper(exe: &Path, tag: &str, hash: &str) -> io::Result<()> {
     if !present(stage)? || !present(&manager)? || !same_file(&manager, exe)? {
         return Err(ErrorKind::InvalidInput.into());
     }
-    if !present(&root.join(LOCK))? {
-        return Err(ErrorKind::WouldBlock.into());
-    }
+    let Ok(_lock) = reserve(root) else {
+        return Ok(());
+    };
+    let accepted = stage.join("accepted");
+    File::create_new(&accepted)?;
+    wait_until(Duration::from_secs(10), || Ok(!accepted.try_exists()?))?;
     let result = apply(root, stage, name, tag, hash);
     for file in ["package.zip", "proof.json", "ready"] {
         drop(fs::remove_file(stage.join(file)));
