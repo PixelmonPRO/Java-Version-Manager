@@ -17,6 +17,7 @@ enum Preview {
     Rollback,
 }
 enum Write {
+    Restart,
     Manager {
         progress: InstallProgress,
         build: Build,
@@ -57,6 +58,7 @@ impl Updates {
     pub(super) fn activity(&self) -> Option<Activity> {
         if let Some(action) = &self.writing {
             return Some(match action {
+                Write::Restart => Activity::message(text::replacing()),
                 Write::Rollback => Activity::message(text::rolling_back()),
                 Write::Manager { progress, build } | Write::Update { progress, build } => {
                     Activity::Transfer(Transfer {
@@ -91,6 +93,9 @@ impl Updates {
     }
     fn selected(&self) -> Option<&Package> {
         self.packages.get(self.selected)
+    }
+    pub(super) const fn restarting(&self) -> bool {
+        matches!(self.writing, Some(Write::Restart))
     }
     pub(super) const fn busy(&self) -> bool {
         self.writing.is_some() || self.reading || self.checking()
@@ -292,7 +297,7 @@ impl Manager {
         .detach();
         cx.notify();
     }
-    fn restart_manager(&mut self, cx: &Context<'_, Self>) {
+    fn restart_manager(&mut self, cx: &mut Context<'_, Self>) {
         if self.updates.busy() || self.updates.preview.is_some() {
             return;
         }
@@ -305,10 +310,25 @@ impl Manager {
             return;
         }
         if let Some(update) = self.updates.ready.take() {
-            match update.restart() {
-                Ok(()) => cx.quit(),
-                Err(_) => self.updates.download_error = Some(text::manager_locked().into()),
-            }
+            self.updates.writing = Some(Write::Restart);
+            self.updates.generation = self.updates.generation.wrapping_add(1);
+            let handoff = cx.background_spawn(async move { update.restart() });
+            cx.spawn(async move |this, cx| {
+                let result = handoff.await;
+                if let Some(entity) = this.upgrade() {
+                    entity.update(cx, |state, cx| {
+                        state.updates.writing = None;
+                        if result.is_ok() {
+                            cx.quit();
+                        } else {
+                            state.updates.download_error = Some(text::manager_locked().into());
+                            cx.notify();
+                        }
+                    });
+                }
+            })
+            .detach();
+            cx.notify();
         }
     }
     fn read_updates(&mut self, online: bool, cx: &mut Context<'_, Self>) {

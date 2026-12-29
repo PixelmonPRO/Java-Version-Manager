@@ -122,7 +122,8 @@ fn apply(root: &Path, stage: &Path, name: &str, tag: &str, hash: &str) -> io::Re
     let exe = root.join(MANAGER);
     wait_until(Duration::from_secs(20), || {
         Ok(File::options().write(true).open(&exe).is_ok())
-    })?;
+    })
+    .map_err(|_| io::Error::from(ErrorKind::WouldBlock))?;
     if !same_file(&exe, &stage.join(HELPER))? {
         return Err(ErrorKind::InvalidData.into());
     }
@@ -176,7 +177,9 @@ fn run_helper(exe: &Path, tag: &str, hash: &str) -> io::Result<()> {
         {
             return Err(error);
         }
-        let reason = if matches!(error.raw_os_error(), Some(5 | 32 | 33)) {
+        let reason = if error.kind() == ErrorKind::WouldBlock
+            || matches!(error.raw_os_error(), Some(5 | 32 | 33))
+        {
             "locked"
         } else if error.kind() == ErrorKind::InvalidData {
             "invalid"

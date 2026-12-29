@@ -146,6 +146,12 @@ struct Manager {
 impl Manager {
     fn new(window: &mut Window, cx: &mut Context<'_, Self>) -> Self {
         let settings = settings::Settings::load();
+        let manager = cx.weak_entity();
+        window.on_window_should_close(cx, move |_, cx| {
+            manager
+                .upgrade()
+                .is_none_or(|entity| !entity.read(cx).updates.restarting())
+        });
         cx.on_next_frame(window, |_, _, cx| {
             let result = cx.background_spawn(async { java_manager_packages::manager_started() });
             cx.spawn(async move |this, cx| {
