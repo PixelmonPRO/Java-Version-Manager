@@ -10,6 +10,10 @@ on:
   workflow_dispatch:
   workflow_call:
     inputs:
+      require_authenticode:
+        description: Fail before building if no signing identity is configured
+        type: boolean
+        default: false
       certificate_thumbprint:
         description: Required Authenticode signer for a Windows release
         type: string
@@ -40,6 +44,9 @@ jobs:
       CARGO_PROFILE_DEV_DEBUG: '0'
       SIGNING_THUMBPRINT: ${{ inputs.certificate_thumbprint }}
     steps:
+      - name: Enforce the release signing policy
+        if: inputs.require_authenticode && !inputs.certificate_thumbprint
+        run: throw 'Authenticode is required. Configure JVM_RELEASE_CERTIFICATE_THUMBPRINT.'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -69,7 +76,7 @@ jobs:
           $signing = @{}
           if ($env:SIGNING_THUMBPRINT) { $signing.CertificateThumbprint = $env:SIGNING_THUMBPRINT }
           ./packaging/windows/installer.ps1 -BundleDirectory target/candidate -Iscc $iscc -ExportBuildHash @signing
-          ./packaging/windows/test-installer.ps1 -BundleDirectory target/candidate -Iscc $iscc
+          ./packaging/windows/test-installer.ps1 -BundleDirectory target/candidate -Iscc $iscc @signing
           ./scripts/ci/test-release.ps1 -AssetDirectory target/candidate -InstallerDirectory target/installer
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

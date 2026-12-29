@@ -28,6 +28,9 @@ try {
     Assert-Refusal 'trusted, current code-signing certificate' {
         & "$PSScriptRoot/installer.ps1" -CertificateThumbprint $missing -BundleDirectory $dir
     }
+    Assert-Refusal 'trusted, current code-signing certificate' {
+        & "$PSScriptRoot/test-installer.ps1" -CertificateThumbprint $missing -BundleDirectory $dir -Iscc 'unused'
+    }
     if ((Get-FileHash -LiteralPath $file).Hash -ne $before -or @(Get-ChildItem -LiteralPath $dir -Force).Count -ne 1) {
         throw 'A failed signing attempt changed the input or left an output.'
     }

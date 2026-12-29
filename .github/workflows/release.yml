@@ -30,6 +30,7 @@ jobs:
       attestations: write
     uses: ./.github/workflows/build.yml
     with:
+      require_authenticode: ${{ vars.JVM_REQUIRE_AUTHENTICODE != '' && vars.JVM_REQUIRE_AUTHENTICODE != 'false' }}
       certificate_thumbprint: ${{ vars.JVM_RELEASE_CERTIFICATE_THUMBPRINT }}
 
   draft:

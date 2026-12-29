@@ -4,10 +4,17 @@ using namespace System.IO.Compression
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string] $BundleDirectory,
-    [Parameter(Mandatory)][string] $Iscc
+    [Parameter(Mandatory)][string] $Iscc,
+    [ValidatePattern('\A[0-9a-fA-F]{40}\z')][string] $CertificateThumbprint
 )
 
 $ErrorActionPreference = 'Stop'
+$signing = @{}
+$compilerOptions = @()
+if ($PSBoundParameters.ContainsKey('CertificateThumbprint')) {
+    $signing.CertificateThumbprint = $CertificateThumbprint
+    $compilerOptions = @(& "$PSScriptRoot/authenticode.ps1" -CheckCertificate -InnoSetup @signing)
+}
 $zip = @(Get-ChildItem -LiteralPath $BundleDirectory -File -Filter '*-windows-x64.zip')
 if ($zip.Count -ne 1 -or $zip[0].Name -cnotmatch '\AJava-Version-Manager-(2\.\d+\.\d+(?:-rc\.\d+)?)-windows-x64\.zip\z') { throw 'Expected one Windows archive.' }
 $version = $Matches[1]
@@ -30,9 +37,13 @@ function Invoke-Wizard([string] $Path, [string[]] $Options, [switch] $Refuse) {
 
 try {
     [ZipFile]::ExtractToDirectory($zip[0].FullName, $payload)
+    foreach ($exe in 'java-manager.exe', 'set-java.exe') {
+        & "$PSScriptRoot/authenticode.ps1" -Path (Join-Path $payload $exe) @signing
+    }
     & "$PSScriptRoot/setup-art.ps1" -Directory $work
-    & $Iscc /Q "/DProductId=$product" "/DProductVersion=$version" "/DFileVersion=$fileVersion" "/DPortable=$payload" "/DArt=$work" "/DBuildOutput=$work" "$PSScriptRoot/manager.iss"
+    & $Iscc /Q @compilerOptions "/DProductId=$product" "/DProductVersion=$version" "/DFileVersion=$fileVersion" "/DPortable=$payload" "/DArt=$work" "/DBuildOutput=$work" "$PSScriptRoot/manager.iss"
     if ($LASTEXITCODE -or (Test-Path -LiteralPath $key)) { throw 'Failed to prepare isolated installer' }
+    & "$PSScriptRoot/authenticode.ps1" -Path $setup @signing
     $foreign = [Directory]::CreateDirectory((Join-Path $work 'existing')).FullName
     [File]::WriteAllText("$foreign/keep.txt", 'keep')
     Invoke-Wizard $setup @("/DIR=`"$foreign`"") -Refuse
@@ -83,6 +94,8 @@ try {
     Invoke-Wizard $setup @("/DIR=`"$other`"") -Refuse
     if (Test-Path -LiteralPath "$other/java-manager.exe") { throw 'Unexpected second copy' }
     $uninstaller = (Get-Item -LiteralPath "$dest/unins000.exe").FullName
+    & "$PSScriptRoot/authenticode.ps1" -Path $uninstaller @signing
+    'PASS installed uninstaller matched the selected Authenticode policy'
     Invoke-Wizard $uninstaller @()
     if ((Test-Path -LiteralPath $key) -or (Test-Path -LiteralPath "$dest/java-manager.exe") -or
         [File]::ReadAllText("$dest/keep.txt") -cne 'keep' -or @(Get-ChildItem -LiteralPath $dest -Filter '*.lnk' -Recurse).Count) { throw 'Cleanup mismatch' }

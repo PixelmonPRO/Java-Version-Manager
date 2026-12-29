@@ -18,12 +18,7 @@ $signing = @{}
 $compilerOptions = @()
 if ($PSBoundParameters.ContainsKey('CertificateThumbprint')) {
     $signing.CertificateThumbprint = $CertificateThumbprint
-    & "$PSScriptRoot/authenticode.ps1" -CheckCertificate @signing
-    $shell = (Join-Path $PSHOME 'pwsh.exe').Replace('$', '$$')
-    $signer = (Join-Path $PSScriptRoot 'authenticode.ps1').Replace('$', '$$')
-    $command = '$q' + $shell + '$q -NoProfile -NonInteractive -File $q' + $signer +
-        '$q -Sign -CertificateThumbprint ' + $CertificateThumbprint + ' -Path $f'
-    $compilerOptions = @('/DSignRelease', "/SJVMCodeSign=$command")
+    $compilerOptions = @(& "$PSScriptRoot/authenticode.ps1" -CheckCertificate -InnoSetup @signing)
 }
 $bundle = (Resolve-Path -LiteralPath $BundleDirectory).Path
 if (!$Iscc) {

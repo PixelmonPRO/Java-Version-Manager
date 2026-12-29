@@ -63,11 +63,15 @@ $compiler = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
 $thumbprint = Read-Host 'Отпечаток сертификата подписи кода'
 ./packaging/windows/verify.ps1 -OutputDir signed-bundle -CertificateThumbprint $thumbprint
 ./packaging/windows/installer.ps1 -BundleDirectory target/signed-bundle -OutputDir signed-setup -CertificateThumbprint $thumbprint
+$compiler = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+./packaging/windows/test-installer.ps1 -BundleDirectory target/signed-bundle -Iscc $compiler -CertificateThumbprint $thumbprint
 ```
 
 Сценарий подписывает копии `java-manager.exe` и `set-java.exe` до создания ZIP. Установщик повторно проверяет обе подписи. Inno Setup передаёт деинсталлятор и сам установщик тому же [сценарию подписи](../packaging/windows/authenticode.ps1). Проверяются цепочка доверия, отпечаток и метка времени RFC 3161. Для файла и метки используется SHA-256. Параметр SignTool `/sha1` служит для выбора сертификата по отпечатку. Ошибка подписи останавливает сборку. При сбое не используйте частичный комплект.
 
-В процессе выпуска по тегу отпечаток задаёт переменная репозитория `JVM_RELEASE_CERTIFICATE_THUMBPRINT`. Для 2.0.0 она не задана. Указание отпечатка требует сертификат на машине сборки. Стандартный размещённый runner его не содержит, поэтому до подключения защищённого средства подписи такой запуск завершится ошибкой. Задания PR не получают ключи. После подписания проверьте на чистой Windows установку, запуск, восстановление, подпись `unins000.exe` и удаление.
+Для выпуска по тегу задайте отпечаток в переменной репозитория `JVM_RELEASE_CERTIFICATE_THUMBPRINT`. Чтобы запретить откат к неподписанным сборкам при потере отпечатка, отдельно задайте `JVM_REQUIRE_AUTHENTICODE=true`. В этом режиме отсутствующий отпечаток останавливает задание до сборки. Для 2.0.0 обе переменные не заданы.
+
+Стандартный размещённый runner не содержит сертификата проекта. Включайте подпись только после подключения защищённого средства подписи. Ключи не передаются заданиям PR. В режиме с сертификатом тест создаёт также подписанный изолированный установщик, проверяет подпись установленного `unins000.exe` и удаляет тестовый экземпляр. Перед публикацией проверьте реальную установку на чистой Windows.
 
 ## Репетиция выпуска без публикации
 

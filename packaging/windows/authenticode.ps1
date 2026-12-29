@@ -2,6 +2,7 @@
 [CmdletBinding(DefaultParameterSetName = 'File')]
 param(
     [Parameter(Mandatory, ParameterSetName = 'Certificate')][switch] $CheckCertificate,
+    [Parameter(ParameterSetName = 'Certificate')][switch] $InnoSetup,
     [Parameter(Mandatory, ParameterSetName = 'File')][string] $Path,
     [Parameter(ParameterSetName = 'File')][switch] $Sign,
     [ValidatePattern('\A[0-9a-fA-F]{40}\z')][string] $CertificateThumbprint
@@ -37,7 +38,17 @@ $toolkit = Get-ChildItem -LiteralPath $sdk -Directory | Where-Object {
     $_.Name -match '^\d+\.\d+\.\d+\.\d+$' -and (Test-Path -LiteralPath "$($_.FullName)\x64\signtool.exe" -PathType Leaf)
 } | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
 if (!$toolkit) { throw 'Install SignTool from the Windows SDK.' }
-if ($CheckCertificate) { return }
+if ($CheckCertificate) {
+    if ($InnoSetup) {
+        $shell = (Join-Path $PSHOME 'pwsh.exe').Replace('$', '$$')
+        $signer = $PSCommandPath.Replace('$', '$$')
+        $command = '$q' + $shell + '$q -NoProfile -NonInteractive -File $q' + $signer +
+            '$q -Sign -CertificateThumbprint ' + $CertificateThumbprint + ' -Path $f'
+        '/DSignRelease'
+        "/SJVMCodeSign=$command"
+    }
+    return
+}
 
 $tool = Join-Path $toolkit.FullName 'x64\signtool.exe'
 if ($Sign) {
