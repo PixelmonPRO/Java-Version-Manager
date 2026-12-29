@@ -3642,6 +3642,7 @@ version = "2.0.0"
 dependencies = [
  "clap",
  "fs_at",
+ "hex",
  "java-manager-core",
  "serde",
  "serde_json",
@@ -6244,6 +6245,7 @@ version = "2.0.0"
 dependencies = [
  "clap",
  "embed-resource",
+ "hex",
  "java-manager-core",
  "java-manager-packages",
  "roxmltree",

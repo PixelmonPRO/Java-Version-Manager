@@ -67,9 +67,9 @@ pub(super) fn table(path: &Path) -> io::Result<String> {
 
 fn backup_prefix(before: &str, after: &str) -> String {
     format!(
-        "{TABLE}.{:x}.{:x}.",
-        Sha256::digest(before),
-        Sha256::digest(after)
+        "{TABLE}.{}.{}.",
+        hex::encode(Sha256::digest(before)),
+        hex::encode(Sha256::digest(after))
     )
 }
 
@@ -115,4 +115,16 @@ pub(super) fn replace(path: &Path, before: &str, after: &str) -> io::Result<Path
     let (_, backup) = copy.keep()?;
     next.persist(path)?;
     Ok(backup)
+}
+
+#[test]
+fn backup_prefix_keeps_the_existing_lowercase_hash_format() {
+    assert_eq!(
+        backup_prefix("", "abc"),
+        concat!(
+            "jdk.table.xml.",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.",
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad."
+        )
+    );
 }

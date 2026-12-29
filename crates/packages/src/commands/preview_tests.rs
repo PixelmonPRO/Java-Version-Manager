@@ -43,10 +43,7 @@ fn failed_install_stops_at_verification_or_extraction_without_creating_a_home() 
     std::fs::write(&archive, bytes)?;
     for (hash, stage) in [
         ("00".repeat(32), InstallStage::Verify),
-        (
-            format!("{:x}", Sha256::digest(bytes)),
-            InstallStage::Extract,
-        ),
+        (hex::encode(Sha256::digest(bytes)), InstallStage::Extract),
     ] {
         let plan = Deployment {
             target: Target {

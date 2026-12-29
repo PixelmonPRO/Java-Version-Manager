@@ -4,7 +4,7 @@ use super::{Deployment, InstallProgress, InstallStage, Kind, Selection, catalog,
 use sha2::{Digest, Sha256};
 use std::{
     fs::{self, File},
-    io::{self, Error, Read, Seek},
+    io::{self, BufRead as _, Error, Read, Seek},
     path::{Path, PathBuf},
 };
 use zip::ZipArchive;
@@ -96,6 +96,23 @@ fn copy_archive(
     Ok(())
 }
 
+pub(super) fn sha256(input: impl Read) -> io::Result<String> {
+    let mut reader = io::BufReader::new(input);
+    let mut digest = Sha256::new();
+    loop {
+        let bytes = match reader.fill_buf() {
+            Ok([]) => break,
+            Ok(chunk) => chunk,
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(e),
+        };
+        let len = bytes.len();
+        digest.update(bytes);
+        reader.consume(len);
+    }
+    Ok(hex::encode(digest.finalize()))
+}
+
 impl Deployment {
     pub(super) fn source(&self) -> io::Result<(String, String)> {
         if let Some(source) = &self.approved {
@@ -137,9 +154,7 @@ impl Deployment {
         if let Some(progress) = &self.progress {
             progress.report(InstallStage::Verify);
         }
-        let mut digest = Sha256::new();
-        io::copy(&mut snapshot, &mut digest)?;
-        if format!("{:x}", digest.finalize()) != *hash {
+        if sha256(&mut snapshot)? != *hash {
             return Err(Error::other(text::hash_mismatch()));
         }
         snapshot.rewind()?;
@@ -224,6 +239,19 @@ pub(super) fn launchers(home: &Path, release: &str) -> io::Result<Kind> {
     };
     windows::validate(home, release, kind)?;
     Ok(kind)
+}
+
+#[test]
+fn archive_checksum_matches_empty_and_multi_buffer_inputs() -> io::Result<()> {
+    assert_eq!(
+        sha256(io::repeat(0).take(17_000))?,
+        "64fb50a317c36ef5b5944ad609a3e22beb70c907e4377bb7b8fff8c59932d5a8"
+    );
+    assert_eq!(
+        sha256(io::empty())?,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    );
+    Ok(())
 }
 
 #[test]
