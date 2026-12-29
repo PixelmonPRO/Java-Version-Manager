@@ -68,11 +68,13 @@ fn installed_link_requires_fresh_scan_of_the_same_directory() -> std::io::Result
 #[test]
 fn f5_recovers_missing_key_only_for_the_exact_installation() -> std::io::Result<()> {
     let tmp = tempfile::tempdir()?;
-    let path = tmp.path().join("jdks").join("temurin-jdk-21");
+    // TEMP can contain a Windows short name. Only the final directory is missing.
+    let root = tmp.path().canonicalize()?;
+    let path = root.join("jdks").join("temurin-jdk-21");
     let installed = Status::installed(path.clone());
     assert!(matches!(installed, Status::Installed { key: None, .. }));
 
-    let other = tmp.path().join("other").join("temurin-jdk-21");
+    let other = root.join("other").join("temurin-jdk-21");
     std::fs::create_dir_all(&other)?;
     let mut keys = std::collections::HashMap::from([(other.clone(), other.canonicalize()?)]);
     assert_eq!(installed.target(false, Some(&keys)), None);
@@ -85,7 +87,7 @@ fn f5_recovers_missing_key_only_for_the_exact_installation() -> std::io::Result<
     assert_eq!(installed.target(false, Some(&keys)), Some(&path));
 
     keys.insert(path, other.canonicalize()?);
-    keys.insert(tmp.path().join("alias"), actual);
+    keys.insert(root.join("alias"), actual);
     assert_eq!(installed.target(false, Some(&keys)), None);
     keys.clear();
     assert_eq!(installed.target(false, Some(&keys)), None);

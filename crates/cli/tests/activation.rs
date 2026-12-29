@@ -150,11 +150,29 @@ fn pinned_project_child_uses_selected_environment_and_returns_exit_status() -> R
         fs::read_to_string(dir.path().join(".java-version"))?.trim(),
         home.to_str().ok_or("invalid path")?
     );
-    let output=Command::new(CLI).args(["run","--project"]).arg(dir.path())
-        .args(["--","powershell.exe","-NoProfile","-NonInteractive","-Command",
-        "if ($env:JAVA_HOME -eq $env:HOME_TEST -and $env:JDK_HOME -eq $env:HOME_TEST -and (Get-Location).Path -eq $env:PROJECT_TEST -and ($env:PATH -split ';')[0] -eq (Join-Path $env:HOME_TEST bin)) {exit 333}"])
-        .env("HOME_TEST",&home).env("PROJECT_TEST",dir.path()).output()?;
+    let output = Command::new(CLI)
+        .args(["run", "--project"])
+        .arg(dir.path())
+        .args([
+            "--",
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+        ])
+        .arg(
+            "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+            if ($env:JAVA_HOME -ne $env:HOME_TEST) { exit 10 }
+            if ($env:JDK_HOME -ne $env:HOME_TEST) { exit 11 }
+            if (($env:PATH -split ';')[0] -ne (Join-Path $env:HOME_TEST bin)) { exit 12 }
+            [Console]::Write((Get-Location).Path)
+            exit 333",
+        )
+        .env("HOME_TEST", &home)
+        .output()?;
     assert_eq!(output.status.code(), Some(333), "{output:?}");
+    let cwd = PathBuf::from(String::from_utf8(output.stdout)?);
+    assert_eq!(cwd.canonicalize()?, dir.path().canonicalize()?);
     Ok(())
 }
 

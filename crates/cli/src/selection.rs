@@ -176,12 +176,12 @@ fn aliases_preserve_precedence_scope_and_reject_ambiguous_or_stale_profiles() ->
         root: Vec::new(),
         config: None,
     };
-    assert_eq!(
-        unrestricted
-            .select_with_aliases("@build25", Some(&file))?
-            .home,
-        aliased
-    );
+    let resolved = unrestricted
+        .select_with_aliases("@build25", Some(&file))?
+        .home;
+    assert_eq!(resolved.canonicalize()?, canonical);
+    #[cfg(windows)]
+    assert!(!resolved.to_string_lossy().starts_with(r"\\?\"));
     save("test", "build")?;
     let restricted = Search {
         root: vec![named.clone()],
