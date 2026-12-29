@@ -26,10 +26,12 @@ $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$($product)_is
 $dest = Join-Path $work 'Тест Java Manager'
 $payload = Join-Path $work 'payload'
 $setup = Join-Path $work "Java-Version-Manager-$version-setup-x64.exe"
+$uninstallAttempted = $false
 $opts = @('/VERYSILENT', '/SP-', '/SUPPRESSMSGBOXES', '/NORESTART')
 $envBefore = foreach ($name in 'Path', 'JAVA_HOME', 'JDK_HOME') { "$name=" + [Environment]::GetEnvironmentVariable($name, 'User') }
 
 function Invoke-Wizard([string] $Path, [string[]] $Options, [switch] $Refuse) {
+    & "$PSScriptRoot/authenticode.ps1" -Path $Path @signing
     $p = Start-Process -FilePath $Path -ArgumentList ($opts + $Options) -WindowStyle Hidden -PassThru
     if (!$p.WaitForExit(90000)) { throw 'Installer timeout' }
     if (($p.ExitCode -eq 0) -eq [bool]$Refuse) { throw "Unexpected installer exit code $($p.ExitCode)" }
@@ -43,7 +45,6 @@ try {
     & "$PSScriptRoot/setup-art.ps1" -Directory $work
     & $Iscc /Q @compilerOptions "/DProductId=$product" "/DProductVersion=$version" "/DFileVersion=$fileVersion" "/DPortable=$payload" "/DArt=$work" "/DBuildOutput=$work" "$PSScriptRoot/manager.iss"
     if ($LASTEXITCODE -or (Test-Path -LiteralPath $key)) { throw 'Failed to prepare isolated installer' }
-    & "$PSScriptRoot/authenticode.ps1" -Path $setup @signing
     $foreign = [Directory]::CreateDirectory((Join-Path $work 'existing')).FullName
     [File]::WriteAllText("$foreign/keep.txt", 'keep')
     Invoke-Wizard $setup @("/DIR=`"$foreign`"") -Refuse
@@ -94,16 +95,16 @@ try {
     Invoke-Wizard $setup @("/DIR=`"$other`"") -Refuse
     if (Test-Path -LiteralPath "$other/java-manager.exe") { throw 'Unexpected second copy' }
     $uninstaller = (Get-Item -LiteralPath "$dest/unins000.exe").FullName
-    & "$PSScriptRoot/authenticode.ps1" -Path $uninstaller @signing
-    'PASS installed uninstaller matched the selected Authenticode policy'
+    $uninstallAttempted = $true
     Invoke-Wizard $uninstaller @()
+    'PASS installed uninstaller matched the selected Authenticode policy'
     if ((Test-Path -LiteralPath $key) -or (Test-Path -LiteralPath "$dest/java-manager.exe") -or
         [File]::ReadAllText("$dest/keep.txt") -cne 'keep' -or @(Get-ChildItem -LiteralPath $dest -Filter '*.lnk' -Recurse).Count) { throw 'Cleanup mismatch' }
     $envAfter = foreach ($name in 'Path', 'JAVA_HOME', 'JDK_HOME') { "$name=" + [Environment]::GetEnvironmentVariable($name, 'User') }
     if (Compare-Object $envBefore $envAfter -CaseSensitive) { throw 'User environment changed' }
     'PASS blocked second folder, uninstalled app and shortcuts, preserved unrelated data and user environment'
 } finally {
-    if (Test-Path -LiteralPath $key) {
+    if (!$uninstallAttempted -and (Test-Path -LiteralPath $key)) {
         $uninstaller = Join-Path $dest 'unins000.exe'
         if (Test-Path -LiteralPath $uninstaller -PathType Leaf) { Invoke-Wizard $uninstaller @() }
     }
