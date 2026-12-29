@@ -49,7 +49,7 @@ In a change preview, **Ctrl+Enter** confirms the plan. Press **Esc** to leave it
 
 ## Run from PowerShell
 
-Open PowerShell in the extracted folder. Using the explicit path avoids picking up an older wrapper.
+Open PowerShell in the folder containing `set-java.exe`. For a default installation, run `Set-Location -LiteralPath "$env:LOCALAPPDATA\Programs\Java Version Manager"`. Using the explicit path avoids picking up an older wrapper.
 
 ```powershell
 .\set-java.exe list

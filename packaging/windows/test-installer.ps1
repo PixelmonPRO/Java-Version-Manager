@@ -58,7 +58,12 @@ try {
     'PASS repair restored all files from the portable archive'
     Set-ItemProperty -LiteralPath $key -Name DisplayVersion -Value '99.0.0'
     Invoke-Wizard $setup $install -Refuse
-    Set-ItemProperty -LiteralPath $key -Name DisplayVersion -Value '1.99.0'
+    $stable = ($version -split '-')[0]
+    if ($version.Contains('-rc.')) {
+        Set-ItemProperty -LiteralPath $key -Name DisplayVersion -Value $stable
+        Invoke-Wizard $setup $install -Refuse
+    }
+    Set-ItemProperty -LiteralPath $key -Name DisplayVersion -Value "$stable-rc.1"
     Invoke-Wizard $setup $install
     if ((Get-ItemPropertyValue -LiteralPath $key -Name DisplayVersion) -cne $version) { throw 'Upgrade failed' }
     'PASS refused downgrade and updated a simulated older registration'

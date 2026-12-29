@@ -69,7 +69,7 @@ Select a screenshot to see it at full size.
 
 ## From PowerShell
 
-Run these commands in the extracted folder. The last one starts the first listed Java in a child process. Check the list first and replace `#1` with the row you want.
+Run these commands in the folder containing `set-java.exe`, whether you used Setup or the portable ZIP. The last one starts the first listed Java in a child process. Check the list first and replace `#1` with the row you want.
 
 ```powershell
 .\set-java.exe list

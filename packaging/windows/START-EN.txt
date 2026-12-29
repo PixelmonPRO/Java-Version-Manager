@@ -3,6 +3,13 @@ Java Version Manager 2.0.0 · Windows x64
 
 First launch
 
+Already installed? Open Java Version Manager from Start or run
+java-manager.exe from the app folder. Press Ctrl+F, find a Java version
+and choose Open terminal. Press Ctrl+2 for diagnostics or Ctrl+E in the
+installed list to preview a change to your default Java.
+
+Before installing or extracting
+
 The installer and app have no Authenticode signature. Get your download
 and the matching .sha256 from a trusted source. SHA-256 checks the file
 contents but cannot identify the publisher. If SmartScreen warns you, stop
@@ -91,7 +98,14 @@ Deleting the program folder leaves separately installed JDKs and settings.
 
 PowerShell
 
-From the extracted folder, run
+If you chose the Java Version Manager CLI shortcut, open it from Start.
+It opens Command Prompt in the app folder and shows set-java help.
+For the examples below, open PowerShell in the folder with set-java.exe.
+To reach the default Setup location, run
+
+  Set-Location -LiteralPath "$env:LOCALAPPDATA\Programs\Java Version Manager"
+
+From the installed or portable app folder, run
 
   .\set-java.exe --help
   .\set-java.exe list

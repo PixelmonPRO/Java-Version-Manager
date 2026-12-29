@@ -55,6 +55,8 @@ en.WelcomeLabel1=Install Java Version Manager
 ru.WelcomeLabel1=Установка Java Version Manager
 en.WelcomeLabel2=Choose a JDK for each project and see which Java your terminal uses.%n%nSetup installs the app and command-line tools for your Windows account. It keeps your Java installations, JAVA_HOME and PATH unchanged.
 ru.WelcomeLabel2=Выбирайте JDK для каждого проекта и проверяйте, какую Java запускает терминал.%n%nМастер установит приложение и консольные команды для вашей учётной записи Windows. Установленные версии Java, JAVA_HOME и PATH останутся без изменений.
+en.SelectDirBrowseLabel=Choose an empty folder for a new installation.%nKeep the current folder to update or repair the app.
+ru.SelectDirBrowseLabel=Для первой установки выберите пустую папку.%nДля обновления или восстановления оставьте текущую.
 en.WizardSelectTasks=Shortcuts
 ru.WizardSelectTasks=Ярлыки
 en.SelectTasksDesc=How would you like to open Java Version Manager?
@@ -116,11 +118,50 @@ const
 var
   InstalledDir, InstalledVersion: String;
 
-procedure InitializeWizard;
+function VersionParts(Version: String; var Number: Int64; var Candidate: Integer): Boolean;
+var
+  Separator: Integer;
 begin
+  Separator := Pos('-rc.', Version);
+  Candidate := 0;
+  if Separator > 0 then
+  begin
+    Candidate := StrToIntDef(Copy(Version, Separator + 4, Length(Version)), -1);
+    Version := Copy(Version, 1, Separator - 1);
+  end;
+  Result := (Candidate >= 0) and StrToVersion(Version, Number);
+end;
+
+function IsDowngrade: Boolean;
+var
+  Previous, Incoming: Int64;
+  OldRC, NewRC: Integer;
+begin
+  Result := True;
+  if not VersionParts(InstalledVersion, Previous, OldRC) then Exit;
+  if not VersionParts('{#ProductVersion}', Incoming, NewRC) then Exit;
+  Result := (Previous > Incoming) or
+    ((Previous = Incoming) and (NewRC > 0) and ((OldRC = 0) or (OldRC > NewRC)));
+end;
+
+function InitializeSetup: Boolean;
+begin
+  Result := True;
   if RegQueryStringValue(HKCU, UninstallKey, 'InstallLocation', InstalledDir) then
   begin
     RegQueryStringValue(HKCU, UninstallKey, 'DisplayVersion', InstalledVersion);
+    if IsDowngrade then
+    begin
+      SuppressibleMsgBox(CustomMessage('Newer'), mbError, MB_OK, IDOK);
+      Result := False;
+    end;
+  end;
+end;
+
+procedure InitializeWizard;
+begin
+  if InstalledDir <> '' then
+  begin
     if InstalledVersion = '{#ProductVersion}' then
       WizardForm.WelcomeLabel1.Caption := CustomMessage('Repair')
     else
@@ -132,15 +173,12 @@ end;
 function CheckDestination: String;
 var
   Item: TFindRec;
-  Previous, Incoming: Int64;
 begin
   Result := '';
   if InstalledDir <> '' then
   begin
     if CompareText(RemoveBackslashUnlessRoot(InstalledDir), RemoveBackslashUnlessRoot(WizardDirValue)) <> 0 then
-      Result := FmtMessage(CustomMessage('SameFolder'), [InstalledDir])
-    else if StrToVersion(InstalledVersion, Previous) and StrToVersion('{#FileVersion}', Incoming) and (Previous > Incoming) then
-      Result := CustomMessage('Newer');
+      Result := FmtMessage(CustomMessage('SameFolder'), [InstalledDir]);
   end
   else if FindFirst(AddBackslash(WizardDirValue) + '*', Item) then
   begin
