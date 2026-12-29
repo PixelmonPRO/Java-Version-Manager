@@ -1,4 +1,4 @@
-#requires -Version 7.0
+#requires -Version 7.4
 using namespace System.IO
 using namespace System.IO.Compression
 
@@ -6,6 +6,7 @@ using namespace System.IO.Compression
 param(
     # Compatibility switch. Cargo checks freshness and rebuilds stale targets in both modes.
     [switch] $SkipBuild,
+    [ValidatePattern('\A[0-9a-fA-F]{40}\z')][string] $CertificateThumbprint,
     # A single directory name under target.
     [ValidatePattern('^[a-zA-Z0-9_-]+$')]
     [string] $OutputDir = 'portable'
@@ -13,6 +14,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 if (-not $IsWindows) { throw 'Run this script on Windows.' }
+$signing = @{}
+if ($PSBoundParameters.ContainsKey('CertificateThumbprint')) {
+    $signing.CertificateThumbprint = $CertificateThumbprint
+    & "$PSScriptRoot/authenticode.ps1" -CheckCertificate @signing
+}
 
 function Test-EmbeddedLocalPath([byte[]] $Bytes, [string[]] $Prefixes) {
     foreach ($encoding in [Text.Encoding]::UTF8, [Text.Encoding]::Unicode) {
@@ -109,6 +115,14 @@ try {
         $notices = Join-Path $temp 'THIRD-PARTY-NOTICES.txt'
         & ./scripts/third-party-notices.ps1 -Output $notices | Out-Null
         $files['THIRD-PARTY-NOTICES.txt'] = $notices
+        if ($CertificateThumbprint) {
+            foreach ($exe in 'java-manager.exe', 'set-java.exe') {
+                $copy = Join-Path $temp $exe
+                Copy-Item -LiteralPath $files[$exe] -Destination $copy
+                & "$PSScriptRoot/authenticode.ps1" -Sign -Path $copy @signing
+                $files[$exe] = $copy
+            }
+        }
         [string[]] $entries = $files.Keys
         [Array]::Sort($entries, [StringComparer]::Ordinal)
         $archive = [ZipFile]::Open($zip, 'Create')
@@ -145,7 +159,10 @@ try {
             if ((Get-FileHash -LiteralPath $path).Hash -ne (Get-FileHash -LiteralPath $files[$key]).Hash) {
                 throw "ZIP verification failed for $key"
             }
-            if ($key.EndsWith('.exe')) { Test-ReleaseExecutable $path }
+            if ($key.EndsWith('.exe')) {
+                Test-ReleaseExecutable $path
+                & "$PSScriptRoot/authenticode.ps1" -Path $path @signing
+            }
             $prefixes = @($env:USERPROFILE, $PWD.Path, $env:CARGO_HOME)
             if (Test-EmbeddedLocalPath ([File]::ReadAllBytes($path)) $prefixes) {
                 throw "Local build path found in $key"

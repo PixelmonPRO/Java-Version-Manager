@@ -3,12 +3,18 @@
 param(
     [ValidatePattern('\A[a-zA-Z0-9_-]+\z')]
     [string] $OutputDir = 'candidate',
+    [ValidatePattern('\A[0-9a-fA-F]{40}\z')][string] $CertificateThumbprint,
     [switch] $ExportBuildHashes
 )
 
 $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'Windows x64 and the MSVC toolchain are required.' }
 if ($ExportBuildHashes -and !$env:GITHUB_OUTPUT) { throw 'Missing GITHUB_OUTPUT for build checksums.' }
+$signing = @{}
+if ($PSBoundParameters.ContainsKey('CertificateThumbprint')) {
+    $signing.CertificateThumbprint = $CertificateThumbprint
+    & "$PSScriptRoot/authenticode.ps1" -CheckCertificate @signing
+}
 
 function Invoke-CheckedCargo {
     & cargo @args
@@ -45,13 +51,14 @@ try {
     & "$PSScriptRoot/../../scripts/test-docs.ps1"
     & "$PSScriptRoot/../../scripts/ci/test-build-hashes.ps1"
     & "$PSScriptRoot/test-legacy.ps1"
+    & "$PSScriptRoot/test-authenticode.ps1"
     Invoke-CheckedCargo fmt --all '--' --check
     $testDir = Join-Path $PWD 'target/gui-dev'
     Invoke-CheckedCargo test --workspace --offline --locked --no-fail-fast --target-dir $testDir
     Invoke-CheckedCargo clippy --workspace --offline --locked --all-targets --all-features --target-dir $testDir '--' -D warnings -A clippy::multiple-crate-versions
     & "$PSScriptRoot/test-portable.ps1"
     & "$PSScriptRoot/test-source.ps1"
-    & "$PSScriptRoot/portable.ps1" -OutputDir $OutputDir
+    & "$PSScriptRoot/portable.ps1" -OutputDir $OutputDir @signing
     & "$PSScriptRoot/source.ps1" -OutputDir $OutputDir
     $checks = Join-Path $PSScriptRoot '../../scripts/ci'
     & "$checks/check-bundle.ps1" -Directory $out -Version $version

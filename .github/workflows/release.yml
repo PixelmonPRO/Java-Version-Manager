@@ -24,7 +24,13 @@ jobs:
 
   build:
     needs: validate
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     uses: ./.github/workflows/build.yml
+    with:
+      certificate_thumbprint: ${{ vars.JVM_RELEASE_CERTIFICATE_THUMBPRINT }}
 
   draft:
     needs: build

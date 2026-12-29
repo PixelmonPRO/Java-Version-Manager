@@ -6,6 +6,15 @@ Start with a separate terminal. Closing it ends the session and leaves the Java 
 
 ## Choose an installer or portable ZIP
 
+For an official release, you can also check the file against the build workflow and the published release using [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). Run these commands in the download folder after publication. Substitute the portable ZIP name if needed. Stop if verification fails.
+
+```powershell
+$repo = 'PixelmonPRO/Java-Version-Manager'
+$file = 'Java-Version-Manager-2.0.0-setup-x64.exe'
+gh attestation verify $file --repo $repo --source-ref refs/tags/v2.0.0 --signer-workflow "$repo/.github/workflows/build.yml"
+gh release verify-asset v2.0.0 $file --repo $repo
+```
+
 The executables have no Authenticode signature. Get the Windows x64 installer or ZIP with its matching `.sha256` file from a source you trust. SHA-256 checks that the archive matches the checksum. It cannot identify the publisher. If SmartScreen warns you, stop and check the source.
 
 Before extracting or running anything, open Windows PowerShell 5.1 or PowerShell 7 in the folder containing both files. For the portable ZIP, paste the entire block. For the installer, first replace the filename on the `$zip` line with `Java-Version-Manager-2.0.0-setup-x64.exe`.

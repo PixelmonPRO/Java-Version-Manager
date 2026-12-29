@@ -41,6 +41,7 @@ try {
             'docs/images/manager.png', '.github/workflows/build.yml', '.github/workflows/release.yml',
             'README.md', 'README.ru.md', 'docs/README.md', 'docs/legacy/README.md', 'crates/app/assets/java-manager.svg',
             'scripts/check-docs.ps1', 'scripts/test-docs.ps1', 'packaging/windows/verify.ps1',
+            'packaging/windows/authenticode.ps1', 'packaging/windows/test-authenticode.ps1',
             'scripts/ci/source-files.psd1', 'scripts/ci/portable-files.psd1', 'scripts/ci/check-bundle.ps1',
             'scripts/ci/check-build-hashes.ps1', 'scripts/ci/test-build-hashes.ps1', 'scripts/ci/test-release.ps1',
             'packaging/windows/legacy.ps1', 'packaging/windows/test-legacy.ps1', '.github/workflows/legacy-release.yml',

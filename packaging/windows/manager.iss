@@ -10,6 +10,12 @@
 #endif
 
 [Setup]
+#ifdef SignRelease
+SignTool=JVMCodeSign
+SignedUninstaller=yes
+#else
+SignedUninstaller=no
+#endif
 AppId={#ProductId}
 SetupMutex={#ProductId}.Setup
 AppName=Java Version Manager
