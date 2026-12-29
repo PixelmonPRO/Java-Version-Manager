@@ -1,4 +1,6 @@
 {
+  "manager_locked": "Schließen Sie andere Instanzen und die Befehlszeilentools. Versuchen Sie es erneut.",
+  "manager_start_failed": "Die neue Version konnte nicht gestartet werden.",
   "manager_recovery": "Das Update konnte nicht sicher abgeschlossen werden. Schließen Sie den Manager und reparieren Sie die Installation vor dem nächsten Start.",
   "manager_download": "Update laden",
   "manager_restart": "Aktualisieren und neu starten",

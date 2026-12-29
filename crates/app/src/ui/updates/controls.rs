@@ -43,7 +43,9 @@ impl Manager {
             }
             Button::Catalog => (text::open_catalog(), "package-plus", false),
             Button::Github => (text::github_key(), "external-link", false),
-            Button::Download if self.updates.reverted || self.updates.download_error.is_some() => {
+            Button::Download
+                if self.updates.reverted.is_some() || self.updates.download_error.is_some() =>
+            {
                 (text::manager_retry(), "refresh-cw", true)
             }
             Button::Download => (text::manager_download(), "download", true),

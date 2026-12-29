@@ -1,4 +1,6 @@
 {
+  "manager_locked": "请关闭其他管理器窗口及其命令行工具，然后重试。",
+  "manager_start_failed": "无法启动新版本。",
   "manager_recovery": "未能安全完成更新。请关闭管理器，修复安装后再使用。",
   "manager_download": "下载更新",
   "manager_restart": "更新并重启",

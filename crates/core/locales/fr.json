@@ -1,4 +1,6 @@
 {
+  "manager_locked": "Fermez les autres fenêtres du gestionnaire et ses outils en ligne de commande, puis réessayez.",
+  "manager_start_failed": "Impossible de démarrer la nouvelle version.",
   "manager_recovery": "La mise à jour a échoué. Fermez le gestionnaire et réparez l’installation avant de le relancer.",
   "manager_download": "Télécharger la mise à jour",
   "manager_restart": "Mettre à jour et redémarrer",

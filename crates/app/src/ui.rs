@@ -149,15 +149,15 @@ impl Manager {
         cx.on_next_frame(window, |_, _, cx| {
             let result = cx.background_spawn(async { java_manager_packages::manager_started() });
             cx.spawn(async move |this, cx| {
-                if let Some(success) = result.await
+                if let Some(outcome) = result.await
                     && let Some(entity) = this.upgrade()
                 {
                     entity.update(cx, |state, cx| {
-                        if success {
-                            state.notice = Some(text::manager_updated(env!("CARGO_PKG_VERSION")));
-                        } else {
-                            state.updates.reverted = true;
+                        if let Err(reason) = outcome {
+                            state.updates.reverted = Some(reason);
                             state.page = Page::Updates;
+                        } else {
+                            state.notice = Some(text::manager_updated(env!("CARGO_PKG_VERSION")));
                         }
                         cx.notify();
                     });

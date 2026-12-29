@@ -4,7 +4,7 @@ use std::{
     fs::{self, File},
     io::{self, ErrorKind},
     path::{Path, PathBuf},
-    process::{Child, Command},
+    process::{Child, Command, Stdio},
     thread,
     time::{Duration, Instant},
 };
@@ -15,6 +15,19 @@ const MANAGER: &str = "java-manager.exe";
 const APPLY: &str = "--apply-manager-update";
 const START: &str = "--manager-started";
 const RESTORED: &str = "--manager-restored";
+const LOCK: &str = ".jvm-update.lock";
+
+fn reserve(root: &Path) -> io::Result<File> {
+    let mut options = File::options();
+    options.read(true).write(true).create_new(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        const DELETE_ON_CLOSE: u32 = 0x0400_0000;
+        options.share_mode(0).custom_flags(DELETE_ON_CLOSE);
+    }
+    options.open(root.join(LOCK))
+}
 
 fn stage_name(name: &str) -> bool {
     name.strip_prefix(PREFIX).is_some_and(|suffix| {
@@ -28,6 +41,8 @@ impl ManagerUpdate {
     /// # Errors
     /// Returns a launch error before giving up ownership of the staging folder.
     pub fn restart(self) -> io::Result<()> {
+        let root = self.stage.path().parent().ok_or(ErrorKind::NotFound)?;
+        let lock = reserve(root)?;
         let helper = self.stage.path().join(HELPER);
         if !present(self.stage.path())?
             || !present(&helper)?
@@ -37,6 +52,7 @@ impl ManagerUpdate {
         }
         Command::new(helper)
             .args([APPLY, &self.tag, &self.hash])
+            .stdin(Stdio::from(lock))
             .spawn()?;
         drop(self.stage.keep());
         Ok(())
@@ -103,7 +119,10 @@ fn apply(root: &Path, stage: &Path, name: &str, tag: &str, hash: &str) -> io::Re
         return Err(ErrorKind::AlreadyExists.into());
     }
     replace::install(root, &bytes, || {
-        let mut child = Command::new(&exe).args([START, name, version]).spawn()?;
+        let mut child = Command::new(&exe)
+            .args([START, name, version])
+            .stdin(Stdio::null())
+            .spawn()?;
         start_and_commit(&mut child, &marker, || {
             #[cfg(windows)]
             if let Some(transaction) = registration {
@@ -126,15 +145,9 @@ fn run_helper(exe: &Path, tag: &str, hash: &str) -> io::Result<()> {
     if !present(stage)? || !present(&manager)? || !same_file(&manager, exe)? {
         return Err(ErrorKind::InvalidInput.into());
     }
-    let mut options = File::options();
-    options.write(true).create_new(true);
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::OpenOptionsExt as _;
-        const DELETE_ON_CLOSE: u32 = 0x0400_0000;
-        options.share_mode(0).custom_flags(DELETE_ON_CLOSE);
+    if !present(&root.join(LOCK))? {
+        return Err(ErrorKind::WouldBlock.into());
     }
-    let _lock = options.open(root.join(".jvm-update.lock"))?;
     let result = apply(root, stage, name, tag, hash);
     for file in ["package.zip", "proof.json", "ready"] {
         drop(fs::remove_file(stage.join(file)));
@@ -145,7 +158,17 @@ fn run_helper(exe: &Path, tag: &str, hash: &str) -> io::Result<()> {
         {
             return Err(error);
         }
-        Command::new(manager).args([RESTORED, name]).spawn()?;
+        let reason = if matches!(error.raw_os_error(), Some(5 | 32 | 33)) {
+            "locked"
+        } else if error.kind() == ErrorKind::InvalidData {
+            "invalid"
+        } else {
+            "startup"
+        };
+        Command::new(manager)
+            .args([RESTORED, name, reason])
+            .stdin(Stdio::null())
+            .spawn()?;
     }
     Ok(())
 }
@@ -185,8 +208,10 @@ fn session() -> Option<(PathBuf, bool)> {
 }
 
 /// Acknowledge the first frame, then wait off the UI thread for the installer to finish.
-#[must_use]
-pub fn manager_started() -> Option<bool> {
+///
+/// # Errors
+/// A restored session reports the reason for returning to the previous version.
+pub fn manager_started() -> Option<Result<(), &'static str>> {
     let (stage, success) = session()?;
     if success {
         let marker = stage.join("ready");
@@ -199,7 +224,16 @@ pub fn manager_started() -> Option<bool> {
         }));
         drop(fs::remove_dir(stage));
     });
-    Some(success)
+    Some(if success {
+        Ok(())
+    } else {
+        let reason = env::args_os().nth(3);
+        Err(match reason.as_deref().and_then(std::ffi::OsStr::to_str) {
+            Some("locked") => java_manager_core::i18n::text::manager_locked(),
+            Some("invalid") => java_manager_core::i18n::text::manager_layout(),
+            _ => java_manager_core::i18n::text::manager_start_failed(),
+        })
+    })
 }
 
 #[cfg(test)]
@@ -208,8 +242,35 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
+    fn competing_restart_keeps_the_window_and_discards_its_staging_directory() -> io::Result<()> {
+        let root = tempfile::tempdir()?;
+        let guard = reserve(root.path())?;
+        let stage = tempfile::tempdir_in(root.path())?;
+        let path = stage.path().to_owned();
+        fs::write(path.join("package.zip"), b"staged")?;
+        let pending = ManagerUpdate {
+            stage,
+            tag: "v2.0.1".into(),
+            hash: String::new(),
+        };
+        let conflict = pending.restart().err().ok_or(ErrorKind::InvalidData)?;
+        assert!(
+            matches!(
+                conflict.kind(),
+                ErrorKind::AlreadyExists | ErrorKind::PermissionDenied
+            ) || conflict.raw_os_error() == Some(32)
+        );
+        assert!(!path.try_exists()?);
+        assert!(present(&root.path().join(LOCK))?);
+        drop(guard);
+        assert!(!root.path().join(LOCK).try_exists()?);
+        Ok(())
+    }
+
+    #[cfg(windows)]
+    #[test]
     fn child_readiness_controls_windows_registration() -> io::Result<()> {
-        use std::{io::Read as _, process::Stdio};
+        use std::io::Read as _;
         use winreg::{HKCU, enums::RegDisposition::REG_CREATED_NEW_KEY};
         const CHILD: &str = "JVM_TEST_MANAGER_CHILD";
         if env::var_os(CHILD).is_some() {

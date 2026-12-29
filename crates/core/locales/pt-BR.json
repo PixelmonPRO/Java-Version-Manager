@@ -1,4 +1,6 @@
 {
+  "manager_locked": "Feche as outras janelas do gerenciador e as ferramentas de linha de comando e tente novamente.",
+  "manager_start_failed": "Não foi possível iniciar a nova versão.",
   "manager_recovery": "Não foi possível concluir a atualização com segurança. Feche o gerenciador e repare a instalação antes de usá-lo novamente.",
   "manager_download": "Baixar atualização",
   "manager_restart": "Atualizar e reiniciar",

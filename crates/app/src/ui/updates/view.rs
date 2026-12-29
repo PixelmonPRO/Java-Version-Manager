@@ -78,17 +78,16 @@ impl Manager {
             .when_some(u.download_error.as_ref(), |card, error| {
                 card.child(div().text_color(rgb(p.warn)).child(error.clone()))
             })
-            .when(u.reverted, |card| {
+            .when_some(u.reverted, |card, reason| {
                 card.child(
                     row()
                         .gap(px(8.))
                         .text_color(rgb(p.warn))
                         .child(p.icon("triangle-alert").text_color(rgb(p.warn)))
-                        .child(
-                            div()
-                                .flex_1()
-                                .child(text::manager_reverted(env!("CARGO_PKG_VERSION"))),
-                        ),
+                        .child(div().flex_1().child(format!(
+                            "{} {reason}",
+                            text::manager_reverted(env!("CARGO_PKG_VERSION"))
+                        ))),
                 )
             })
     }

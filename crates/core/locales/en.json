@@ -1,4 +1,6 @@
 {
+  "manager_locked": "Close other copies of the manager and its command-line tools, then retry.",
+  "manager_start_failed": "The new version could not start.",
   "manager_recovery": "The update could not finish safely. Close the manager and repair the installation before using it again.",
   "manager_download": "Download update",
   "manager_restart": "Update and restart",

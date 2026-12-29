@@ -41,7 +41,7 @@ pub(super) struct Updates {
     errors: Vec<String>,
     manager: Option<io::Result<Option<ManagerRelease>>>,
     ready: Option<ManagerUpdate>,
-    pub(super) reverted: bool,
+    pub(super) reverted: Option<&'static str>,
     download_error: Option<String>,
     selected: usize,
     preview: Option<Preview>,
@@ -265,7 +265,7 @@ impl Manager {
         });
         u.result = None;
         u.download_error = None;
-        u.reverted = false;
+        u.reverted = None;
         let ticker = super::activity::refresh_progress(cx);
         let job = cx.background_spawn(async move { release.download(&progress) });
         cx.spawn(async move |this, cx| {
@@ -307,7 +307,7 @@ impl Manager {
         if let Some(update) = self.updates.ready.take() {
             match update.restart() {
                 Ok(()) => cx.quit(),
-                Err(_) => self.updates.download_error = Some(text::manager_failed().into()),
+                Err(_) => self.updates.download_error = Some(text::manager_locked().into()),
             }
         }
     }
