@@ -92,7 +92,9 @@ ru.Repair=Восстановление Java Version Manager
 en.Keep=Installed version: %1%nSetup version: %2%n%nSetup will replace program files and let you review shortcuts. Your settings, JDKs, project files and environment variables will be kept.
 ru.Keep=Установлено: %1%nВерсия установщика: %2%n%nМастер заменит файлы приложения и предложит проверить ярлыки. Настройки, JDK, файлы проектов и переменные окружения сохранятся.
 en.Newer=A newer version is installed. Use its installer to repair the application.
+en.Unknown=Setup cannot read the installed version. Check Java Version Manager in Windows Settings before continuing.
 ru.Newer=Установлена более новая версия. Для восстановления используйте её установщик.
+ru.Unknown=Мастер не смог определить установленную версию. Проверьте Java Version Manager в параметрах Windows.
 
 [Tasks]
 Name: "startmenu"; Description: "{cm:StartLink}"; GroupDescription: "Java Version Manager"
@@ -117,6 +119,7 @@ const
 
 var
   InstalledDir, InstalledVersion: String;
+  PreviousStart, PreviousDesktop, PreviousConsole: String;
 
 function VersionParts(Version: String; var Number: Int64; var Candidate: Integer): Boolean;
 var
@@ -132,27 +135,33 @@ begin
   Result := (Candidate >= 0) and StrToVersion(Version, Number);
 end;
 
-function IsDowngrade: Boolean;
+function VersionProblem: String;
 var
   Previous, Incoming: Int64;
   OldRC, NewRC: Integer;
 begin
-  Result := True;
+  Result := CustomMessage('Unknown');
   if not VersionParts(InstalledVersion, Previous, OldRC) then Exit;
   if not VersionParts('{#ProductVersion}', Incoming, NewRC) then Exit;
-  Result := (Previous > Incoming) or
-    ((Previous = Incoming) and (NewRC > 0) and ((OldRC = 0) or (OldRC > NewRC)));
+  if (Previous > Incoming) or
+     ((Previous = Incoming) and (NewRC > 0) and ((OldRC = 0) or (OldRC > NewRC))) then
+    Result := CustomMessage('Newer')
+  else
+    Result := '';
 end;
 
 function InitializeSetup: Boolean;
+var
+  Problem: String;
 begin
   Result := True;
   if RegQueryStringValue(HKCU, UninstallKey, 'InstallLocation', InstalledDir) then
   begin
     RegQueryStringValue(HKCU, UninstallKey, 'DisplayVersion', InstalledVersion);
-    if IsDowngrade then
+    Problem := VersionProblem;
+    if Problem <> '' then
     begin
-      SuppressibleMsgBox(CustomMessage('Newer'), mbError, MB_OK, IDOK);
+      SuppressibleMsgBox(Problem, mbError, MB_OK, IDOK);
       Result := False;
     end;
   end;
@@ -162,6 +171,9 @@ procedure InitializeWizard;
 begin
   if InstalledDir <> '' then
   begin
+    PreviousStart := GetPreviousData('startmenu', '');
+    PreviousDesktop := GetPreviousData('desktop', '');
+    PreviousConsole := GetPreviousData('console', '');
     if InstalledVersion = '{#ProductVersion}' then
       WizardForm.WelcomeLabel1.Caption := CustomMessage('Repair')
     else
@@ -214,29 +226,51 @@ begin
   Result := CheckDestination;
 end;
 
-procedure RetireShortcut(Task, LinkPath, Target, Arguments: String);
-var
-  Shell, Link: Variant;
+function ShortcutPath(Task: String): String;
 begin
-  if WizardIsTaskSelected(Task) or not FileExists(LinkPath) then Exit;
-  try
-    Shell := CreateOleObject('WScript.Shell');
-    Link := Shell.CreateShortcut(LinkPath);
-    if (CompareText(Link.TargetPath, Target) = 0) and
-       (CompareText(Link.WorkingDirectory, ExpandConstant('{app}')) = 0) and
-       (Link.Arguments = Arguments) then
+  if Task = 'desktop' then
+    Result := ExpandConstant('{#DesktopLinks}\{#LinkTitle}.lnk')
+  else if Task = 'console' then
+    Result := ExpandConstant('{#StartLinks}\{#LinkTitle} CLI.lnk')
+  else
+    Result := ExpandConstant('{#StartLinks}\{#LinkTitle}.lnk');
+end;
+
+procedure RememberShortcut(Key: Integer; Task: String);
+var
+  LinkPath, Digest: String;
+begin
+  LinkPath := ShortcutPath(Task);
+  Digest := '';
+  if WizardIsTaskSelected(Task) and FileExists(LinkPath) then
+    Digest := GetSHA256OfFile(LinkPath);
+  SetPreviousData(Key, Task, Digest);
+end;
+
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  RememberShortcut(PreviousDataKey, 'startmenu');
+  RememberShortcut(PreviousDataKey, 'desktop');
+  RememberShortcut(PreviousDataKey, 'console');
+end;
+
+procedure RetireShortcut(Task, Digest: String);
+var
+  LinkPath: String;
+begin
+  if WizardIsTaskSelected(Task) then Exit;
+  LinkPath := ShortcutPath(Task);
+  if (Digest <> '') and FileExists(LinkPath) then
+    if GetSHA256OfFile(LinkPath) = Digest then
       DeleteFile(LinkPath);
-  except
-    Log('Shortcut ownership could not be verified. Leaving it in place.');
-  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if (CurStep = ssPostInstall) and (InstalledDir <> '') then
   begin
-    RetireShortcut('startmenu', ExpandConstant('{#StartLinks}\{#LinkTitle}.lnk'), ExpandConstant('{app}\java-manager.exe'), '');
-    RetireShortcut('desktop', ExpandConstant('{#DesktopLinks}\{#LinkTitle}.lnk'), ExpandConstant('{app}\java-manager.exe'), '');
-    RetireShortcut('console', ExpandConstant('{#StartLinks}\{#LinkTitle} CLI.lnk'), ExpandConstant('{cmd}'), '/D /K .\set-java.exe --help');
+    RetireShortcut('startmenu', PreviousStart);
+    RetireShortcut('desktop', PreviousDesktop);
+    RetireShortcut('console', PreviousConsole);
   end;
 end;

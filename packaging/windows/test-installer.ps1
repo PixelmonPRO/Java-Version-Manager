@@ -49,13 +49,25 @@ try {
     [File]::WriteAllText("$dest/keep.txt", 'keep')
     [File]::Delete("$dest/START-RU.txt")
     Invoke-Wizard $setup @("/DIR=`"$dest`"", '/LANG=en', '/TASKS=startmenu')
-    if (!(Test-Path -LiteralPath "$dest/Start/$product.lnk") -or (Test-Path -LiteralPath "$dest/Desktop/$product.lnk") -or
-        (Test-Path -LiteralPath "$dest/Start/$product CLI.lnk")) { throw 'Shortcut choices were not applied on repair' }
+    if (!(Test-Path -LiteralPath "$dest/Start/$product.lnk")) { throw 'Missing Start shortcut after repair' }
+    if (Test-Path -LiteralPath "$dest/Desktop/$product.lnk") { throw 'Desktop shortcut remained after repair' }
+    if (Test-Path -LiteralPath "$dest/Start/$product CLI.lnk") { throw 'Console shortcut remained after repair' }
     foreach ($file in Get-ChildItem -LiteralPath $payload -File -Recurse) {
         $target = Join-Path $dest ([Path]::GetRelativePath($payload, $file.FullName))
         if ((Get-FileHash -LiteralPath $target).Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) { throw "Wrong installed file $target" }
     }
     'PASS repair restored all files from the portable archive'
+    Invoke-Wizard $setup $install
+    $custom = "$dest/Desktop/$product.lnk"
+    [File]::AppendAllText($custom, 'modified')
+    $digest = (Get-FileHash -LiteralPath $custom).Hash
+    Invoke-Wizard $setup @("/DIR=`"$dest`"", '/TASKS=startmenu')
+    if ((Get-FileHash -LiteralPath $custom).Hash -ne $digest -or (Test-Path -LiteralPath "$dest/Start/$product CLI.lnk")) {
+        throw 'Repair did not distinguish edited and original shortcuts'
+    }
+    'PASS repair preserved a changed shortcut and removed the unmodified console shortcut'
+    Set-ItemProperty -LiteralPath $key -Name DisplayVersion -Value 'unknown'
+    Invoke-Wizard $setup $install -Refuse
     Set-ItemProperty -LiteralPath $key -Name DisplayVersion -Value '99.0.0'
     Invoke-Wizard $setup $install -Refuse
     $stable = ($version -split '-')[0]
