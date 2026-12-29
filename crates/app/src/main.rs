@@ -37,13 +37,9 @@ fn main() {
                 }),
                 ..Default::default()
             };
-            let window = gpui_kit::open_window(options, cx, Desktop::build);
-            cx.spawn(async move |cx| {
-                if let Err(error) = window.await {
-                    eprintln!("{}", text::window_error(error));
-                    cx.update(|app| app.quit());
-                }
-            })
-            .detach();
+            if let Err(error) = gpui_kit::open_window(options, cx, Desktop::build) {
+                eprintln!("{}", text::window_error(error));
+                cx.quit();
+            }
         });
 }

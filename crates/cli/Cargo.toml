@@ -19,8 +19,8 @@ serde.workspace = true
 serde_json.workspace = true
 
 roxmltree = "0.21"
-sha2 = "0.11"
 hex = "0.4"
+sha2 = "0.10"
 tempfile = "3"
 
 [build-dependencies]

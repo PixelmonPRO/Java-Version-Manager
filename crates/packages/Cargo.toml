@@ -15,8 +15,8 @@ java-manager-core = { path = "../core" }
 clap = { version = "4", features = ["derive"] }
 serde.workspace = true
 serde_json.workspace = true
-sha2 = "0.11"
 hex = "0.4"
+sha2 = "0.10"
 tempfile = "3"
 ureq = "3.5"
 zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
