@@ -1,0 +1,40 @@
+Java Version Manager - additional terms under section 7 of the GNU AGPL version 3
+
+Java Version Manager 2.x is licensed under the GNU Affero General Public License, version 3 only
+(LICENSE). As its section 7 permits, the copyright holders add the two terms
+below to the material they wrote. They are part of the licence of that material
+and travel with every copy of it, modified or not.
+
+Term 1 - authors' attribution (section 7, paragraph b)
+
+  If you convey Java Version Manager or a work based on it, you must preserve, unchanged
+  and readable, the following author attribution:
+
+      Java Version Manager - Copyright (C) 2026 Articuno
+      https://github.com/PixelmonPRO/Java-Version-Manager
+
+  (a) in the copyright notices of the source (NOTICE and this file), and
+  (b) in the Appropriate Legal Notices that the program displays: in the
+      window's licence panel or "About" window, and in the version or
+      "about" output of the command-line tools, wherever the version you
+      received displays them.
+
+  You may add your own name, copyright line and links next to it, and you
+  may say that your version is modified, but you may not remove, hide or
+  misstate the attribution above.
+
+Term 2 - no rights to the name and logo (section 7, paragraph e)
+
+  The licence does not grant any right under trademark law to use the name
+  "Java Version Manager" or the Java Version Manager logo (the J tile in crates/app/assets/). So the licence
+  gives you no permission to convey a modified version under that name or
+  with that logo; TRADEMARKS.md says what the trademark owner allows (in
+  short: a fork takes another name and logo, descriptive use such as "based
+  on Java Version Manager" is fine). This term limits only the use of the name and logo,
+  never your rights to the code.
+
+Nothing else
+
+  These are the only additional terms. Any other request in the project's
+  files - for example to keep the donation addresses of the original authors
+  (DONATE.md) - is a request, not a licence condition.

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" role="img" aria-labelledby="name">
+  <title id="name">Java Version Manager</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.81" y2="1">
+      <stop stop-color="#173c42"/>
+      <stop offset="1" stop-color="#0b1f28"/>
+    </linearGradient>
+    <linearGradient id="stem" x1="0" y1="0" x2="0.9" y2="1">
+      <stop stop-color="#aeffe5"/>
+      <stop offset="1" stop-color="#43dbb5"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#tile)"/>
+  <path d="M21 11h34l-6 8H15z" fill="#52c4c0"/>
+  <path d="M15 23h34l-6 8v9a15 15 0 0 1-30 0h9a6 6 0 0 0 12 0v-9H9z" fill="url(#stem)"/>
+</svg>

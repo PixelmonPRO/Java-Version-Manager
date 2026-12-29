@@ -1,0 +1,33 @@
+Java Version Manager - Copyright (C) 2026 Articuno
+https://github.com/PixelmonPRO/Java-Version-Manager
+Contact: articuno.develop@gmail.com
+
+Java Version Manager 2.x is free software. You can redistribute it and/or
+modify it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, version 3 only (AGPL-3.0-only).
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY, without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License
+for more details.
+
+A copy of the GNU Affero General Public License is provided in LICENSE.
+If it is missing, see <https://www.gnu.org/licenses/agpl-3.0.html>.
+
+The two additional terms under section 7 in ADDITIONAL-TERMS.txt apply to
+the authors' material. Preserve the attribution above. No trademark rights
+are granted in the name or logo. See TRADEMARKS.md in the source tree.
+
+For commercial licensing requests, contributions and voluntary support,
+see COMMERCIAL.md, CLA.md, CLA-ENTITY.md and DONATE.md in the source tree.
+
+Third-party components keep their own licences. See THIRD-PARTY-NOTICES.txt
+in the Windows package. JDKs and JREs are distributed separately. Rights
+in those distributions and components remain with their respective authors
+and rights holders. See JAVA-DISTRIBUTIONS.txt for details.
+
+Java is a registered trademark of Oracle and/or its affiliates. Other
+trademarks belong to their respective owners. No endorsement is implied.
+
+The legacy PowerShell 1.x files remain under CC BY-NC 4.0.
+See LICENSES/CC-BY-NC-4.0.txt in the source tree.

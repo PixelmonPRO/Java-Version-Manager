@@ -1,0 +1,52 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "2.0.0"
+edition = "2024"
+publish = false
+# Section 7 terms and attribution are in ADDITIONAL-TERMS.txt and NOTICE.
+license = "AGPL-3.0-only"
+repository = "https://github.com/PixelmonPRO/Java-Version-Manager"
+readme = "README.md"
+keywords = ["java", "jdk", "jre", "windows"]
+categories = ["command-line-utilities", "development-tools"]
+
+[workspace.dependencies]
+embed-resource = "=3.0.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+elided_lifetimes_in_paths = "warn"
+non_ascii_idents = "deny"
+unused_lifetimes = "warn"
+unexpected_cfgs = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+indexing_slicing = "deny"
+let_underscore_must_use = "deny"
+arithmetic_side_effects = "warn"
+allow_attributes = "deny"
+dbg_macro = "warn"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"

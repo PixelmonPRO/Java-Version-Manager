@@ -1,0 +1,41 @@
+JAVA DISTRIBUTIONS AND TRADEMARKS
+
+Java Version Manager is an independent project. This package does not bundle
+a Java runtime or development kit. JDKs and JREs that you select, download,
+import or manage are separate software distributions.
+
+Copyright and other rights in each distribution and its components remain
+with their respective authors and rights holders. The licence for Java
+Version Manager does not replace or amend the licences of those components.
+Use, copying, modification and redistribution are governed by the terms
+applicable to each distribution, version and component.
+
+Check the licence and notices supplied with the exact build, including
+LICENSE, NOTICE, ASSEMBLY_EXCEPTION and the legal directory where present.
+Consult the distributor's terms before redistributing a JDK or JRE.
+
+Java is a registered trademark of Oracle and/or its affiliates. Other
+product names, logos and trademarks belong to their respective owners.
+Names identify compatible products. Their use does not imply affiliation,
+sponsorship or endorsement.
+
+ДИСТРИБУТИВЫ JAVA И ТОВАРНЫЕ ЗНАКИ
+
+Java Version Manager — независимый проект. В комплект менеджера не входят
+JDK и JRE. Дистрибутивы Java, которые вы выбираете, загружаете, импортируете
+или обновляете, поставляются отдельно.
+
+Авторские и иные права на дистрибутивы и их компоненты принадлежат
+соответствующим авторам и правообладателям. Лицензия Java Version Manager
+не заменяет и не изменяет условия лицензий этих компонентов. Условия
+использования, копирования, изменения и распространения зависят от
+дистрибутива, версии и конкретного компонента.
+
+Проверьте документы именно вашей сборки. Они могут находиться в файлах
+LICENSE, NOTICE, ASSEMBLY_EXCEPTION и каталоге legal. Перед распространением
+JDK или JRE ознакомьтесь с условиями поставщика.
+
+Java — зарегистрированный товарный знак Oracle и/или её аффилированных лиц.
+Другие названия продуктов, логотипы и товарные знаки принадлежат их
+правообладателям. Упоминание продуктов указывает на совместимость и
+не означает официальной связи, поддержки или одобрения проекта их владельцами.

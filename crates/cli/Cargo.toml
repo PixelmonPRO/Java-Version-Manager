@@ -1,0 +1,29 @@
+[package]
+name = "set-java"
+description = "Inspect Java installations and diagnose conflicting Java settings"
+build = "../../packaging/windows/resources.rs"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+java-manager-core = { path = "../core" }
+java-manager-packages = { path = "../packages" }
+clap = { version = "4", features = ["derive"] }
+serde.workspace = true
+serde_json.workspace = true
+
+roxmltree = "0.21"
+sha2 = "0.10"
+tempfile = "3"
+
+[build-dependencies]
+embed-resource.workspace = true
+
+[lints]
+workspace = true

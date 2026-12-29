@@ -1,0 +1,21 @@
+version = 1
+SPDX-PackageName = "Java Version Manager"
+SPDX-PackageDownloadLocation = "https://github.com/PixelmonPRO/Java-Version-Manager"
+
+[[annotations]]
+path = "**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Articuno"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+[[annotations]]
+path = ["src/**", "version.json", "docs/legacy/**"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2025-2026 PixelmonPRO", "2025 Articuno"]
+SPDX-License-Identifier = "CC-BY-NC-4.0"
+
+[[annotations]]
+path = ["CLA.md", "CLA-ENTITY.md"]
+precedence = "override"
+SPDX-FileCopyrightText = ["Project Harmony", "2026 Articuno"]
+SPDX-License-Identifier = "CC-BY-3.0"
