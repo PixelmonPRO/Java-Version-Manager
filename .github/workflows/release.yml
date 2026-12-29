@@ -1,50 +1,53 @@
-name: Create Release
+name: Draft Windows 2.x
 
 on:
   push:
-    tags:
-      - 'v*.*.*'
+    tags: ['v2.*.*']
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-v2
+  cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: windows-latest
+  validate:
+    if: github.event.created && !github.event.deleted
+    runs-on: windows-2025
+    timeout-minutes: 10
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./scripts/ci/check-release.ps1 -Major 2
 
-      - name: Get version from tag
-        run: echo "RELEASE_VERSION=${{ github.ref_name }}" >> $env:GITHUB_ENV
+  build:
+    needs: validate
+    uses: ./.github/workflows/build.yml
 
-      - name: Prepare files for release
+  draft:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v2.')
+    permissions:
+      contents: write
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Java-Version-Manager-windows-candidate
+          path: assets
+      - name: Verify assets and create draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JVM_WINDOWS_SHA256: ${{ needs.build.outputs.windows_sha256 }}
+          JVM_SOURCE_SHA256: ${{ needs.build.outputs.source_sha256 }}
         run: |
-          mkdir release_package
-          Copy-Item -Path "src" -Destination "release_package" -Recurse -Force
-          Copy-Item -Path "src\setup.bat" -Destination "release_package"
-          Copy-Item -Path "README.md" -Destination "release_package"
-
-      - name: Archive release files
-        run: Compress-Archive -Path "release_package\*" -DestinationPath "java-manager-${{ env.RELEASE_VERSION }}.zip"
-
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1.1.4
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ github.ref_name }}
-          release_name: Release ${{ github.ref_name }}
-          draft: false
-          prerelease: false
-
-      - name: Upload Release Asset
-        uses: actions/upload-release-asset@v1.0.2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./java-manager-${{ env.RELEASE_VERSION }}.zip
-          asset_name: java-manager.zip
-          asset_content_type: application/zip
+          ./scripts/ci/check-release.ps1 -Major 2 -AssetDirectory assets -GitHub {
+            gh @args
+            if ($LASTEXITCODE -ne 0) { throw "GitHub CLI exited with code $LASTEXITCODE" }
+          }

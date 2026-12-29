@@ -1,0 +1,51 @@
+name: Licenses
+
+on:
+  pull_request:
+    paths:
+      - 'LICENSE*'
+      - 'LICENSES/**'
+      - 'NOTICE'
+      - 'ADDITIONAL-TERMS.txt'
+      - 'JAVA-DISTRIBUTIONS.txt'
+      - 'REUSE.toml'
+      - '**/Cargo.toml'
+      - 'Cargo.lock'
+      - 'deny.toml'
+      - 'about.*'
+      - 'scripts/**'
+      - '.github/workflows/licenses.yml'
+  push:
+    branches: [main, develop, 'feature/**']
+    paths:
+      - 'LICENSE*'
+      - 'LICENSES/**'
+      - 'NOTICE'
+      - 'ADDITIONAL-TERMS.txt'
+      - 'JAVA-DISTRIBUTIONS.txt'
+      - 'REUSE.toml'
+      - '**/Cargo.toml'
+      - 'Cargo.lock'
+      - 'deny.toml'
+      - 'about.*'
+      - 'scripts/**'
+      - '.github/workflows/licenses.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: licenses-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  licenses:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./scripts/ci/prepare.ps1
+      - run: ./scripts/check-licences.ps1
+      - run: ./scripts/check-dependencies.ps1

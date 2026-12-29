@@ -1,0 +1,20 @@
+# ZIP entry to workspace file. THIRD-PARTY-NOTICES.txt is generated during packaging.
+@{
+    'java-manager.exe'       = 'target/release/java-manager.exe'
+    'set-java.exe'           = 'target/release/set-java.exe'
+    'jav.cmd'                = 'packaging/windows/jav.cmd'
+    'javas.cmd'              = 'packaging/windows/javas.cmd'
+    'CHANGELOG.md'           = 'CHANGELOG.md'
+    'START-EN.txt'           = 'packaging/windows/START-EN.txt'
+    'START-RU.txt'           = 'packaging/windows/START-RU.txt'
+    'LICENSE'                = 'LICENSE'
+    'NOTICE'                 = 'NOTICE'
+    'JAVA-DISTRIBUTIONS.txt' = 'JAVA-DISTRIBUTIONS.txt'
+    'ADDITIONAL-TERMS.txt'   = 'ADDITIONAL-TERMS.txt'
+    'docs/ACTIVATION.md'     = 'docs/ACTIVATION.md'
+    'docs/PACKAGES.md'       = 'docs/PACKAGES.md'
+    'docs/SETTINGS.md'       = 'docs/SETTINGS.md'
+    'docs/UPDATES.md'        = 'docs/UPDATES.md'
+    'docs/IDE.md'            = 'docs/IDE.md'
+    'docs/RUST-MIGRATION.md' = 'docs/RUST-MIGRATION.md'
+}

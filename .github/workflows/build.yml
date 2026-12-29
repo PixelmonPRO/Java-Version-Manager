@@ -1,0 +1,43 @@
+name: Verify Windows 2.x candidate
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      windows_sha256:
+        description: SHA-256 of the verified Windows ZIP
+        value: ${{ jobs.verify.outputs.windows_sha256 }}
+      source_sha256:
+        description: SHA-256 of the matching source ZIP
+        value: ${{ jobs.verify.outputs.source_sha256 }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    outputs:
+      windows_sha256: ${{ steps.package.outputs.windows_sha256 }}
+      source_sha256: ${{ steps.package.outputs.source_sha256 }}
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./scripts/ci/prepare.ps1 -Package
+      - name: Test and package the workspace
+        id: package
+        env:
+          CARGO_NET_OFFLINE: 'true'
+        run: ./packaging/windows/verify.ps1 -OutputDir candidate -ExportBuildHashes
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Java-Version-Manager-windows-candidate
+          path: |
+            target/candidate/*.zip
+            target/candidate/*.zip.sha256
+          if-no-files-found: error
+          retention-days: 7

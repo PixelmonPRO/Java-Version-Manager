@@ -1,0 +1,133 @@
+Java Version Manager 2.0.0 · Windows x64
+Portable edition · Инструкция на русском в START-RU.txt
+
+First launch
+
+The executables have no Authenticode signature. Get the ZIP and its
+.zip.sha256 file from a source you trust. SHA-256 checks that the files
+agree. It cannot identify the publisher. If SmartScreen warns you, stop
+and check the source before proceeding.
+
+Before extracting or running anything, open PowerShell in the folder
+with both files and paste this entire block.
+
+& {
+$zip = 'Java-Version-Manager-2.0.0-windows-x64.zip'
+$line = Get-Content -LiteralPath "$zip.sha256" -Raw -ErrorAction Stop
+$hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256 -ErrorAction Stop).Hash
+$name = [regex]::Escape($zip)
+if (!$line -or !$hash -or $line -cnotmatch "\A(?i:$hash)  $name(\r?\n)?\z") {
+    throw 'SHA-256 or filename mismatch'
+}
+"SHA-256 OK  $zip"
+}
+
+Continue only if you see SHA-256 OK followed by the full ZIP name.
+On error, stop and download both files again from a trusted source.
+
+Extract the entire ZIP to a new folder only you can write to. Open
+java-manager.exe. Extraction leaves PATH and Java Version Manager 1.x
+for PowerShell unchanged.
+
+Press Ctrl+6 and choose English on the first tab. Ctrl+G cycles through
+Русский, English, Deutsch, Español, Français, Português (Brasil), 简体中文
+and Match Windows. The default follows the first supported Windows display
+language and falls back to English. The window language does not change
+the CLI output or JSON field names.
+
+Press Ctrl+M on the General tab to cycle through motion preferences.
+Match Windows follows your system setting. On and Off only affect this app.
+
+Try a JDK
+
+  Ctrl+1   Open Installed. Press F5 to scan again or Ctrl+F to search.
+           Try "zulu 8" or "jdk 21". Provider icons help identify builds.
+  Ctrl+6   Add a search folder if your Java installation is missing.
+  Ctrl+4   Find a new build online. Check the source, SHA-256 and destination
+           before confirming. Downloads show bytes and a percentage when the
+           size is known, or bytes and an activity indicator otherwise.
+           Verification, extraction and installation follow the download.
+
+Select a trusted JDK, press Ctrl+Enter and run java -version in the new
+terminal. Only this terminal and its child processes use that selection.
+Right-click a row or press Shift+F10 for other actions. F2 opens properties.
+
+Changes and recovery
+
+Review paths before confirming a plan with Ctrl+Enter. Esc cancels the plan.
+
+  Ctrl+2   Check JAVA_HOME and the order of Java executables in PATH.
+  Ctrl+E   Preview the default Java for your Windows account.
+  Ctrl+P   In Installed, change only your user PATH for the selected Java.
+           H, P and J toggle JAVA_HOME, PATH and JDK_HOME in the preview.
+  Ctrl+7   Review the last environment backup before restoring it.
+           Sign out of Windows and back in to check the result.
+           System PATH entries can take priority over your user PATH.
+  Ctrl+3   Choose a project and review the JDK before writing .java-version.
+  Ctrl+I   Import a copy of an external installation. The original stays put.
+  Ctrl+Del Move a managed installation to the trash. Ctrl+8 opens the trash.
+           In Trash, Enter previews a restore. Delete previews permanent
+           deletion. Review the path and size, then press Ctrl+Enter to
+           delete that copy permanently or Esc to return to Trash.
+  F3       Open the details of a storage notification. Ctrl+C copies the
+           report, including local paths. Esc returns to the previous view.
+           On the storage page, use Page Up, Page Down, Home and End to
+           read the messages. Ctrl+C copies the visible operation result.
+           The arrow in the progress bar takes you back to the active task.
+  Ctrl+5   Press F5 to check installed Java versions online.
+           For external Java, Enter opens the catalog for a separate copy.
+           For managed packages, Enter previews an update and R a rollback.
+
+Startup checks are off by default. To update the manager itself, close it,
+verify the new ZIP and extract it to a different folder. Keep the previous
+folder until you have tested the new version. Both use the same user data.
+Deleting the program folder leaves separately installed JDKs and settings.
+
+PowerShell
+
+From the extracted folder, run
+
+  .\set-java.exe --help
+  .\set-java.exe list
+  .\set-java.exe doctor
+
+The doctor command checks the current process environment. Exit code 0
+means it found no issues. For exit code 1, read the findings and check
+JAVA_HOME and PATH in this PowerShell window.
+
+If Java 21 is installed, try a single command
+
+  .\set-java.exe run 21 -- java -version
+
+If several installations match, replace 21 with a quoted full path.
+The jav.cmd and javas.cmd wrappers call the adjacent set-java.exe.
+Use the EXE directly for complex arguments. The 2.x CLI supports only
+some 1.x options. list searches locally, -List queries the online catalog,
+-Install previews a plan and -Switch prints a path for a wrapper.
+
+Review package, settings and IDE plans without --apply first. The pin
+command writes .java-version immediately. Check this file and diagnostic
+reports for personal paths before sharing them.
+
+Further reading in Russian
+
+  docs\ACTIVATION.md      Commands, sessions, projects and Windows settings
+  docs\PACKAGES.md        Catalog, installation, removal and recovery
+  docs\SETTINGS.md        Preferences and additional search folders
+  docs\UPDATES.md         Update checks and rollback
+  docs\IDE.md             IntelliJ IDEA SDK tables and backups
+  docs\RUST-MIGRATION.md  Migration from PowerShell 1.x
+
+License
+
+Java Version Manager - Copyright (C) 2026 Articuno
+https://github.com/PixelmonPRO/Java-Version-Manager
+
+Press F1 and open Licenses, or run .\set-java.exe about --json.
+See LICENSE for GNU AGPL version 3 only (AGPL-3.0-only). This software
+comes without warranty. Keep NOTICE and ADDITIONAL-TERMS.txt. The additional
+terms under section 7 require attribution and grant no trademark rights
+to the name or logo. See THIRD-PARTY-NOTICES.txt for library notices.
+JDKs and JREs have their own licences. Rights in each distribution and
+its components remain with the respective authors and rights holders.
+See JAVA-DISTRIBUTIONS.txt.
