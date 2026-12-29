@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1104" height="76" viewBox="0 0 1104 76" role="img" aria-labelledby="distros">
+  <title id="distros">Temurin, Zulu, Corretto, Liberica, GraalVM, GraalVM CE</title>
+  <rect width="1104" height="76" rx="14" fill="#142d35"/>
+  <g fill="#e9fffa" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="600">
+    <g transform="translate(44 24)">
+      <g stroke="#cebaff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="14" cy="14" r="11"/><path d="M10 4a10 10 0 0 0 14 13"/></g>
+      <text x="40" y="21">Temurin</text>
+    </g>
+    <g transform="translate(225 24)">
+      <g stroke="#8ed5ff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M2 7q4-4 8 0t8 0 8 0M2 14q4-4 8 0t8 0 8 0M2 21q4-4 8 0t8 0 8 0"/></g>
+      <text x="40" y="21">Zulu</text>
+    </g>
+    <g transform="translate(374 24)">
+      <g stroke="#ffc68d" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M9 22a6 6 0 0 1-1-12 8 8 0 0 1 15 3 4.6 4.6 0 0 1-1 9Z"/></g>
+      <text x="40" y="21">Corretto</text>
+    </g>
+    <g transform="translate(568 24)">
+      <g stroke="#afe48d" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 20C0 3 18 11 24 3c2 19-7 25-19 17Zm-3 5 14-12"/></g>
+      <text x="40" y="21">Liberica</text>
+    </g>
+    <g transform="translate(751 24)">
+      <g stroke="#ffa59b" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M2 11 8 4h12l6 7-12 14Zm0 0h24M14 4l-5 7 5 14 5-14Z"/></g>
+      <text x="40" y="21">GraalVM</text>
+    </g>
+    <g transform="translate(922 24)">
+      <g stroke="#87e5eb" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="10" y="2" width="8" height="7" rx="1"/><rect x="2" y="19" width="8" height="7" rx="1"/><rect x="18" y="19" width="8" height="7" rx="1"/><path d="M14 9v5m-8 5v-5h16v5"/></g>
+      <text x="40" y="21">GraalVM CE</text>
+    </g>
+  </g>
+</svg>

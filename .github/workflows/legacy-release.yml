@@ -1,0 +1,64 @@
+name: Release PowerShell 1.x
+
+on:
+  push:
+    tags: ['v1.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-v1
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.event.created && !github.event.deleted
+    runs-on: windows-2025
+    timeout-minutes: 10
+    outputs:
+      legacy_sha256: ${{ steps.package.outputs.legacy_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./scripts/ci/check-release.ps1 -Major 1
+      - name: Package PowerShell and record the build digest
+        id: package
+        run: |
+          ./packaging/windows/legacy.ps1 -OutputDir legacy
+          $hash = (Get-FileHash -LiteralPath target/legacy/java-manager.zip -Algorithm SHA256).Hash
+          "legacy_sha256=$hash" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PowerShell-legacy
+          path: |
+            target/legacy/java-manager.zip
+            target/legacy/java-manager.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v1.')
+    permissions:
+      contents: write
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: PowerShell-legacy
+          path: assets
+      - name: Verify assets and publish stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JVM_LEGACY_SHA256: ${{ needs.package.outputs.legacy_sha256 }}
+        run: |
+          ./scripts/ci/check-release.ps1 -Major 1 -AssetDirectory assets -GitHub {
+            gh @args
+            if ($LASTEXITCODE -ne 0) { throw "GitHub CLI exited with code $LASTEXITCODE" }
+          }

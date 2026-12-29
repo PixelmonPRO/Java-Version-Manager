@@ -1,0 +1,27 @@
+name: Feature request
+description: Describe a task that Java Version Manager could make easier.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [existing requests](https://github.com/PixelmonPRO/Java-Version-Manager/issues) first.
+        Use fictional paths and project names in examples.
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do?
+      description: Describe the current steps and where you get stuck. Mention the manager version and interface.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: How should it work?
+      description: Give an example and describe how you would verify the result.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and alternatives
+      description: Mention any current workaround or effects on existing scripts, projects or Windows settings.

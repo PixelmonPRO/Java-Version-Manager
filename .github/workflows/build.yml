@@ -1,0 +1,148 @@
+name: Verify Windows 2.x candidate
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/build.yml'
+      - '.github/workflows/release.yml'
+      - 'packaging/windows/**'
+      - 'scripts/ci/**'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      require_authenticode:
+        description: Fail before building if no signing identity is configured
+        type: boolean
+        default: false
+      certificate_thumbprint:
+        description: Required Authenticode signer for a Windows release
+        type: string
+        default: ''
+    outputs:
+      windows_sha256:
+        description: SHA-256 of the verified Windows ZIP
+        value: ${{ jobs.verify.outputs.windows_sha256 }}
+      source_sha256:
+        description: SHA-256 of the matching source ZIP
+        value: ${{ jobs.verify.outputs.source_sha256 }}
+      setup_sha256:
+        description: SHA-256 of the Windows installer
+        value: ${{ jobs.verify.outputs.setup_sha256 }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    outputs:
+      windows_sha256: ${{ steps.package.outputs.windows_sha256 }}
+      source_sha256: ${{ steps.package.outputs.source_sha256 }}
+      setup_sha256: ${{ steps.setup.outputs.setup_sha256 }}
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      SIGNING_THUMBPRINT: ${{ inputs.certificate_thumbprint }}
+    steps:
+      - name: Enforce the release signing policy
+        if: inputs.require_authenticode && !inputs.certificate_thumbprint
+        run: throw 'Authenticode is required. Configure JVM_RELEASE_CERTIFICATE_THUMBPRINT.'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./scripts/ci/prepare.ps1 -Package
+      - name: Test and package the workspace
+        id: package
+        env:
+          CARGO_NET_OFFLINE: 'true'
+        run: |
+          $signing = @{}
+          if ($env:SIGNING_THUMBPRINT) { $signing.CertificateThumbprint = $env:SIGNING_THUMBPRINT }
+          ./packaging/windows/verify.ps1 -OutputDir candidate -ExportBuildHashes @signing
+      - name: Build and test the per-user installer
+        id: setup
+        env:
+          CARGO_NET_OFFLINE: 'true'
+        run: |
+          $download = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $download
+          if ((Get-FileHash -LiteralPath $download).Hash -ne '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732') {
+            throw 'Inno Setup hash mismatch'
+          }
+          $compiler = Join-Path $env:RUNNER_TEMP 'InnoSetup'
+          $process = Start-Process -FilePath $download -WindowStyle Hidden -Wait -PassThru -ArgumentList '/CURRENTUSER','/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $compiler + '"')
+          if ($process.ExitCode) { throw 'Inno Setup installation failed' }
+          $iscc = Join-Path $compiler 'ISCC.exe'
+          $signing = @{}
+          if ($env:SIGNING_THUMBPRINT) { $signing.CertificateThumbprint = $env:SIGNING_THUMBPRINT }
+          ./packaging/windows/installer.ps1 -BundleDirectory target/candidate -Iscc $iscc -ExportBuildHash @signing
+          ./packaging/windows/test-installer.ps1 -BundleDirectory target/candidate -Iscc $iscc @signing
+          ./scripts/ci/test-release.ps1 -AssetDirectory target/candidate -InstallerDirectory target/installer
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Java-Version-Manager-setup-x64
+          path: |
+            target/installer/*.exe
+            target/installer/*.exe.sha256
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Java-Version-Manager-windows-candidate
+          path: |
+            target/candidate/*.zip
+            target/candidate/*.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  provenance:
+    needs: verify
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       github.actor == github.repository_owner &&
+       github.event.pull_request.user.login == github.repository_owner)
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Java-Version-Manager-windows-candidate
+          path: assets
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Java-Version-Manager-setup-x64
+          path: assets
+      - name: Check all six files against the build outputs
+        working-directory: assets
+        shell: bash
+        env:
+          WINDOWS_SHA256: ${{ needs.verify.outputs.windows_sha256 }}
+          SOURCE_SHA256: ${{ needs.verify.outputs.source_sha256 }}
+          SETUP_SHA256: ${{ needs.verify.outputs.setup_sha256 }}
+        run: |
+          shopt -s nullglob dotglob
+          files=(*)
+          (( ${#files[@]} == 6 ))
+          zips=(Java-Version-Manager-*-windows-x64.zip)
+          (( ${#zips[@]} == 1 ))
+          prefix=${zips[0]%-windows-x64.zip}
+          [[ $prefix =~ ^Java-Version-Manager-2\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          verify_asset() {
+            [[ -f "$1" && ! -L "$1" && -f "$1.sha256" && ! -L "$1.sha256" ]]
+            [[ $2 =~ ^[0-9a-f]{64}$ ]]
+            printf '%s  %s\n' "$2" "$1" | cmp - "$1.sha256"
+            sha256sum --check --strict "$1.sha256"
+          }
+          verify_asset "$prefix-windows-x64.zip" "$WINDOWS_SHA256"
+          verify_asset "$prefix-source.zip" "$SOURCE_SHA256"
+          verify_asset "$prefix-setup-x64.exe" "$SETUP_SHA256"
+      - name: Attest installer, archives and checksums
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: 'assets/*'
+          create-storage-record: false

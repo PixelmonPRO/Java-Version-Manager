@@ -1,0 +1,32 @@
+name: Localization
+
+on:
+  pull_request:
+    paths:
+      - 'crates/core/**'
+      - 'Cargo.*'
+      - '.github/workflows/localization.yml'
+  push:
+    branches: [main, develop, 'feature/**']
+    paths:
+      - 'crates/core/**'
+      - 'Cargo.*'
+      - '.github/workflows/localization.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: localization-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  catalogues:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile all seven catalogues and validate keys and placeholders
+        run: cargo check -p java-manager-core --locked

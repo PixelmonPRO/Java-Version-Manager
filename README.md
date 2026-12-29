@@ -1,112 +1,107 @@
-![Java Version Manager Logo](docs/images/banner.gif)
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-dark.svg">
+    <img src="docs/images/header-light.svg" alt="Java Version Manager" width="100%">
+  </picture>
+</h1>
 
-# Java Version Manager [set-java]
+<p align="center"><strong>Choose a JDK for one command, one project, or your Windows account.</strong></p>
 
-![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)
-![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-blue.svg)
-![OS](https://img.shields.io/badge/OS-Windows-blue.svg)
+<p align="center">
+  <a href="CHANGELOG.md"><img alt="Windows x64 · 2.0.0" src="https://img.shields.io/badge/Windows_x64-2.0.0-13836f"></a>
+  <a href=".github/workflows/ci.yml"><img alt="Windows CI" src="https://img.shields.io/badge/Windows_CI-workflow-375d82"></a>
+  <a href="https://github.com/PixelmonPRO/Java-Version-Manager/releases"><img alt="Downloads across all releases" src="https://img.shields.io/github/downloads/PixelmonPRO/Java-Version-Manager/total?color=13836f&amp;label=all%20downloads"></a>
+  <a href="ADDITIONAL-TERMS.txt"><img alt="AGPL-3.0-only + §7" src="https://img.shields.io/badge/license-AGPL--3.0%20%2B%20%C2%A77-375d82"></a>
+</p>
 
----
+<p align="center">
+  <strong>English</strong> · <a href="README.ru.md">Русский</a> · <a href="docs/README.md#users">Documentation</a> · <a href="docs/releases/2.0.0.md">Release&nbsp;notes</a><br>
+  <a href="docs/guides/development.md#build-and-test"><strong>Build&nbsp;2.0.0</strong></a> · <a href="https://github.com/PixelmonPRO/Java-Version-Manager/releases">All&nbsp;releases</a> · <a href="docs/legacy/README.md">PowerShell&nbsp;1.x</a>
+</p>
 
-### 🇺🇸 English
-**Java Version Manager** is a powerful PowerShell script for Windows that simplifies finding, installing, switching, and managing multiple JDK/JRE versions from various providers.
+<p align="center">Windows x64 · Installer or portable edition · Java is installed separately</p>
 
-#### ✨ Key Features
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/manager.png">
+  <img src="docs/images/manager-light.png" width="100%" alt="GraalVM 21 selected beside the installed JDKs. PATH and JAVA_HOME still point to Zulu 8.">
+</picture>
 
-* **Multi-Provider Support:** Works with Azul Zulu, Adoptium Temurin, Amazon Corretto, BellSoft Liberica, Oracle GraalVM, and more.
-* **Installation:** Find and install the required Java version in just a few clicks.
-* **Version Switching:** Instantly switch the active `JAVA_HOME` for the current session or the entire system.
-* **Updates:** Automatically find and install minor updates for your installed JDKs.
-* **Cleanup:** Uninstall old versions with smart `Path` variable cleaning.
-* **IDE Integration:** Synchronize installed JDKs with your IntelliJ IDEA configuration and remove orphaned entries.
-* **Security:** Verifies the integrity of downloaded archives using SHA256 checksums.
+## Try Java 21 without changing your default
 
-#### 🚀 Installation (Step-by-Step)
-1. **Download:** Go to the [Releases](https://github.com/PixelmonPRO/Java-Version-Manager/releases) page (on the right side of the repository) and download the latest `java-manager.zip` file.
-2. **Unzip:** Locate the downloaded zip file, right-click it, and select **"Extract All..."**. Extract it to any folder (e.g., your Desktop or Downloads).
-   * *Important: Do not run files directly from inside the zip archive without extracting them first.*
-3. **Run Setup:** Open the extracted folder. Find the `setup.bat` file. Right-click it and select **"Run as administrator"**.
-   * *Why Admin?* The script needs permission to copy files to `Program Files` and update your system `Path` variable so you can use the command from anywhere.
-   * *SmartScreen Warning:* If Windows prevents the startup, click **"More info"** and then **"Run anyway"**.
-4. **Finish:** The script will automatically install the tool to `C:\Program Files\Java\scripts`.
-5. **Restart:** Close **ALL** currently open terminal windows (Command Prompt, PowerShell, Windows Terminal, IDEs). Open a new terminal to apply changes.
+1. In [Releases](https://github.com/PixelmonPRO/Java-Version-Manager/releases), look for **v2.0.0** and download the installer `Java-Version-Manager-2.0.0-setup-x64.exe` or the portable `Java-Version-Manager-2.0.0-windows-x64.zip` with its `.sha256` file. If v2.0.0 isn’t listed, [build it locally](docs/guides/development.md#build-and-test). The older `java-manager.zip` is [PowerShell 1.x](docs/legacy/README.md).
+2. [Check SHA-256](docs/guides/getting-started.md). Run Setup to choose your shortcuts, or extract the whole ZIP and open **java-manager.exe**. The executables are unsigned.
+3. Press **Ctrl+F**, type `21`, then select a JDK. No match? Open **Catalog** with **Ctrl+4** to install one.
+4. Click **Open terminal** and run `java -version`. Only that terminal and its child processes use the new selection. Close it to finish.
 
-After this, the `set-java`, `javas`, or `jav` commands will be available system-wide.
+<details>
+<summary><strong>Watch the 12-second demo</strong> · Find a JDK and review the changes before applying them</summary>
 
-#### 🎮 Usage
-**Interactive Mode (Menu):**
-Simply type this command in your terminal:
-```powershell
-set-java
-```
+![Filtering the installed list, choosing GraalVM 21, opening the default Java preview and cancelling](docs/images/switch.gif)
 
-**Non-Interactive Mode (Examples):**
-```powershell
-# List available Java 21 versions from Adoptium
-set-java --list 21 --provider "Eclipse Adoptium (Temurin)"
+The preview shows which Java wins on PATH. This example cancels the change with Esc.
 
-# Install the latest Java 17 from Azul Zulu and set it as the system default
-set-java --install 17 --provider "Azul Zulu" --permanent
+</details>
 
-# Switch the active version to an already installed one
-set-java --switch "zulu21.32.17-ca-fx-jdk21.0.2-win_x64"
+## How far should the change reach?
 
-# Update all installed JDKs to their latest minor versions
-set-java --update --force
+| Scope | From the app | What changes |
+| --- | --- | --- |
+| One terminal | **Ctrl+Enter** in Installed | A new shell gets the selected Java. Existing shells keep theirs. |
+| One project | **Ctrl+3** | Save a local path in `.java-version`. [IDE settings](docs/IDE.md) are separate. |
+| User PATH | **Ctrl+P** | Preview the selected `bin` folder at the start of the user PATH. |
+| Windows account | **Ctrl+E** | Choose which of `JAVA_HOME`, `JDK_HOME` and PATH to update. **Ctrl+7** opens recovery. |
 
-# Synchronize JDKs with IntelliJ IDEA
-set-java --clean-ide --force
-```
+**Still seeing the old version?** A system PATH entry can win over the user PATH. Open **Diagnostics** with **Ctrl+2** to see the executable Windows finds first. [Troubleshoot the selection](docs/guides/troubleshooting.md#wrong-version).
 
----
+## Find, install and update
 
-### 🇷🇺 Русский
+![Catalog vendors — Temurin, Zulu, Corretto, Liberica, GraalVM and GraalVM CE](docs/images/vendors.svg)
 
-**Java Version Manager** — это мощный PowerShell-скрипт для Windows, который упрощает поиск, установку, переключение и управление несколькими версиями JDK/JRE от разных поставщиков.
+| [Catalog](docs/images/catalog.png) | [Updates](docs/images/updates.png) | [Environment preview](docs/images/environment.png) |
+| :---: | :---: | :---: |
+| [![JDK, JRE and JavaFX options](docs/images/catalog.png)](docs/images/catalog.png) | [![Installed builds with compatible updates](docs/images/updates.png)](docs/images/updates.png) | [![Current and proposed values with a PATH warning](docs/images/environment.png)](docs/images/environment.png) |
 
-#### ✨ Ключевые возможности
-* **Мульти-провайдер:** Поддержка Azul Zulu, Adoptium Temurin, Amazon Corretto, BellSoft Liberica, Oracle GraalVM и других.
-* **Установка:** Поиск и установка нужной версии Java в несколько кликов.
-* **Переключение:** Мгновенное переключение активной версии `JAVA_HOME` для сессии или для всей системы.
-* **Обновление:** Автоматический поиск и установка минорных обновлений для установленных JDK.
-* **Очистка:** Удаление старых версий и "умная" очистка переменной `Path`.
-* **Интеграция с IDE:** Синхронизация установленных JDK с конфигурацией IntelliJ IDEA, удаление "осиротевших" записей.
-* **Безопасность:** Проверка целостности скачиваемых архивов по контрольной сумме SHA256.
+Select a screenshot to see it at full size.
 
-#### 🚀 Подробная установка
-1. **Скачивание:** Перейдите на страницу [Releases](https://github.com/PixelmonPRO/Java-Version-Manager/releases) (раздел "Releases" справа на странице) и скачайте последний файл `java-manager.zip`.
-2. **Распаковка:** Найдите скачанный архив, нажмите на него правой кнопкой мыши и выберите **"Извлечь все..."**. Распакуйте файлы в любую удобную папку (например, на Рабочий стол).
-* *Важно: Не запускайте файлы прямо из архива, сначала обязательно распакуйте их.*
-3. **Запуск установки:** Откройте папку с распакованными файлами. Найдите файл `setup.bat`. Нажмите на него правой кнопкой мыши и выберите **"Запуск от имени администратора"**.
-* *Зачем права админа?* Скрипт копирует файлы в `Program Files` и прописывает путь к программе в систему, чтобы команда работала везде.
-* *SmartScreen:* Если Windows покажет синее окно "Система защитила ваш компьютер", нажмите **"Подробнее"**, а затем **"Выполнить в любом случае"**.
-4. **Завершение:** Скрипт скопирует все необходимые файлы в `C:\Program Files\Java\scripts`.
-5. **Перезапуск:** Закройте **ВСЕ** открытые окна терминалов (CMD, PowerShell, IDE). Откройте новый терминал, чтобы изменения вступили в силу.
+- **Catalog** filters by Java version, JDK or JRE, and JavaFX support. Availability depends on the vendor. Check the archive URL, checksum and destination before installing.
+- **Updates** checks detected installations with **Ctrl+5**, then **F5**. An external JDK gets a separate installation. Managed packages can be updated in place and rolled back when a backup exists.
+- **Trash** holds managed copies. **Ctrl+8** opens it. **Enter** previews recovery. **Delete** opens a separate confirmation for permanent removal.
 
-После этого вам будут доступны команды `set-java`, `javas` или `jav` из любой точки системы.
+## From PowerShell
 
-#### 🎮 Использование
-**Интерактивный режим (меню):**
-Просто введите команду в терминале:
+Run these commands in the folder containing `set-java.exe`, whether you used Setup or the portable ZIP. The last one starts the first listed Java in a child process. Check the list first and replace `#1` with the row you want.
 
 ```powershell
-set-java
+.\set-java.exe list
+.\set-java.exe doctor
+.\set-java.exe run '#1' -- java -version
 ```
 
-**Неинтерактивный режим (примеры):**
-```powershell
-# Показать доступные для установки версии Java 21 от Adoptium
-set-java --list 21 --provider "Eclipse Adoptium (Temurin)"
+[CLI and project examples](docs/guides/getting-started.md#choose-the-scope) · [Common questions](docs/guides/troubleshooting.md) · [Build from source](docs/guides/development.md#build-and-test)
 
-# Установить последнюю версию Java 17 от Azul Zulu и сделать ее системной
-set-java --install 17 --provider "Azul Zulu" --permanent
+<details>
+<summary><strong>Shortcuts and languages</strong></summary>
 
-# Переключить активную версию на уже установленную
-set-java --switch "zulu21.32.17-ca-fx-jdk21.0.2-win_x64"
+| Keys | Action |
+| --- | --- |
+| Ctrl+1 · F5 | Return to Installed and rescan |
+| F2 · Ctrl+D | Edit the selected profile or toggle a favorite |
+| Shift+F10 | Open the selected Java’s menu |
+| Ctrl+I · Ctrl+Delete | Preview importing an external copy or moving a managed copy to Trash |
+| Ctrl+6 · Ctrl+G | Open Settings and cycle through the languages |
+| Ctrl+L · Ctrl+M | Switch theme or change the motion preference in Settings |
+| F1 · F3 | Open About or view a storage report |
 
-# Обновить все установленные JDK до последних минорных версий
-set-java --update --force
+The app follows Windows by default. Available languages are English, Русский, Deutsch, Español, Français, Português (Brasil) and 简体中文.
 
-# Синхронизировать JDK в IntelliJ IDEA
-set-java --clean-ide --force
-```
+</details>
+
+## Project
+
+[Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support Articuno](DONATE.md) · [Changelog](CHANGELOG.md)
+
+Java Version Manager - Copyright (C) 2026 Articuno
+
+[Source](https://github.com/PixelmonPRO/Java-Version-Manager) · [AGPL-3.0-only](LICENSE) with [additional terms under section 7](ADDITIONAL-TERMS.txt) · [Trademarks](TRADEMARKS.md) · [Commercial licensing](COMMERCIAL.md)
+
+The portable package contains no JDK or JRE. Their authors and rights holders retain their rights. Each build has its own licence. [Java distributions](JAVA-DISTRIBUTIONS.txt) · [Notices](NOTICE) · [PowerShell 1.x licence](LICENSES/CC-BY-NC-4.0.txt)
