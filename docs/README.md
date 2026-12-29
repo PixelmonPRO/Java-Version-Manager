@@ -1,6 +1,6 @@
 # Java Version Manager 2.0.0 · Windows x64
 
-[English overview](../README.md) · [На русском](../README.ru.md) · [PowerShell 1.x](legacy/README.md)
+[English overview](../README.md) · [На русском](../README.ru.md) · [PowerShell 1.x archive](legacy/README.md)
 
 ## Users
 

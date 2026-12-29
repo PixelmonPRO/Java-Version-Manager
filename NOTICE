@@ -29,5 +29,7 @@ and rights holders. See JAVA-DISTRIBUTIONS.txt for details.
 Java is a registered trademark of Oracle and/or its affiliates. Other
 trademarks belong to their respective owners. No endorsement is implied.
 
-The legacy PowerShell 1.x files remain under CC BY-NC 4.0.
+The archived PowerShell 1.x scripts, version.json and the 1.x guide
+remain under CC BY-NC 4.0. The archive is available at
+https://github.com/PixelmonPRO/Java-Version-Manager/tree/archive/1.x.
 See LICENSES/CC-BY-NC-4.0.txt in the source tree.

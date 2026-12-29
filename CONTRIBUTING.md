@@ -9,7 +9,7 @@ For a bug, include the exact manager version, Windows version, steps, expected r
 ## Prepare a pull request
 
 - Follow the [code of conduct](CODE_OF_CONDUCT.md) and review the [contributor licence agreement](#contributor-licence-agreement).
-- Keep the change focused. The [development guide](docs/guides/development.md) covers the Windows toolchain, Rust workspace, formatting, tests, Clippy and localization. Keep [PowerShell 1.x](docs/legacy/README.md) separate.
+- Keep the change focused. The [development guide](docs/guides/development.md) covers the Windows toolchain, Rust workspace, formatting, tests, Clippy and localization. [PowerShell 1.x](https://github.com/PixelmonPRO/Java-Version-Manager/tree/archive/1.x) is archived. Changes to `main` should target 2.x.
 - For a fix, include a test that reproduces the issue when practical. For visible changes, check the affected languages, light and dark themes, and keyboard navigation.
 - Describe the outcome and any compatibility impact. List commands and manual checks with their results. Identify anything untested and link the relevant issue.
 

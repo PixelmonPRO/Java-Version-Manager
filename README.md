@@ -9,14 +9,14 @@
 
 <p align="center">
   <a href="CHANGELOG.md"><img alt="Windows x64 · 2.0.0" src="https://img.shields.io/badge/Windows_x64-2.0.0-13836f"></a>
-  <a href=".github/workflows/ci.yml"><img alt="Windows CI" src="https://img.shields.io/badge/Windows_CI-workflow-375d82"></a>
+  <a href="https://github.com/PixelmonPRO/Java-Version-Manager/actions/workflows/ci.yml"><img alt="Windows CI" src="https://github.com/PixelmonPRO/Java-Version-Manager/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/PixelmonPRO/Java-Version-Manager/releases"><img alt="Downloads across all releases" src="https://img.shields.io/github/downloads/PixelmonPRO/Java-Version-Manager/total?color=13836f&amp;label=all%20downloads"></a>
   <a href="ADDITIONAL-TERMS.txt"><img alt="AGPL-3.0-only + §7" src="https://img.shields.io/badge/license-AGPL--3.0%20%2B%20%C2%A77-375d82"></a>
 </p>
 
 <p align="center">
   <strong>English</strong> · <a href="README.ru.md">Русский</a> · <a href="docs/README.md#users">Documentation</a> · <a href="docs/releases/2.0.0.md">Release&nbsp;notes</a><br>
-  <a href="docs/guides/development.md#build-and-test"><strong>Build&nbsp;2.0.0</strong></a> · <a href="https://github.com/PixelmonPRO/Java-Version-Manager/releases">All&nbsp;releases</a> · <a href="docs/legacy/README.md">PowerShell&nbsp;1.x</a>
+  <a href="docs/guides/development.md#build-and-test"><strong>Build&nbsp;2.0.0</strong></a> · <a href="https://github.com/PixelmonPRO/Java-Version-Manager/releases">All&nbsp;releases</a> · <a href="https://github.com/PixelmonPRO/Java-Version-Manager/tree/archive/1.x">Archive&nbsp;1.x</a>
 </p>
 
 <p align="center">Windows x64 · Installer or portable edition · Java is installed separately</p>
@@ -28,7 +28,7 @@
 
 ## Try Java 21 without changing your default
 
-1. In [Releases](https://github.com/PixelmonPRO/Java-Version-Manager/releases), look for **v2.0.0** and download the installer `Java-Version-Manager-2.0.0-setup-x64.exe` or the portable `Java-Version-Manager-2.0.0-windows-x64.zip` with its `.sha256` file. If v2.0.0 isn’t listed, [build it locally](docs/guides/development.md#build-and-test). The older `java-manager.zip` is [PowerShell 1.x](docs/legacy/README.md).
+1. In [Releases](https://github.com/PixelmonPRO/Java-Version-Manager/releases), look for **v2.0.0** and download the installer `Java-Version-Manager-2.0.0-setup-x64.exe` or the portable `Java-Version-Manager-2.0.0-windows-x64.zip` with its `.sha256` file. If v2.0.0 isn’t listed, [build it locally](docs/guides/development.md#build-and-test). For the archived PowerShell version, see the [1.x download guide](docs/legacy/README.md).
 2. [Check SHA-256](docs/guides/getting-started.md). Run Setup to choose your shortcuts, or extract the whole ZIP and open **java-manager.exe**. The executables are unsigned.
 3. Press **Ctrl+F**, type `21`, then select a JDK. No match? Open **Catalog** with **Ctrl+4** to install one.
 4. Click **Open terminal** and run `java -version`. Only that terminal and its child processes use the new selection. Close it to finish.

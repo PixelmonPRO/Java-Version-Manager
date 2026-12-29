@@ -4,7 +4,7 @@
 
 ## Compatibility
 
-<!-- Note effects on existing commands, saved data, Windows settings or PowerShell 1.x. -->
+<!-- Note effects on existing commands, saved data, Windows settings or migration from PowerShell 1.x. -->
 
 ## Verification
 

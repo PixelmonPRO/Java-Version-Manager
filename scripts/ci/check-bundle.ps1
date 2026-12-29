@@ -9,9 +9,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$legacy = $Version -cmatch '\A1\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\z'
-if (!$legacy -and $Version -cnotmatch '\A2\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-rc\.[1-9][0-9]*)?\z') {
-    throw 'Expected stable 1.x, stable 2.x or candidate 2.x.'
+if ($Version -cnotmatch '\A2\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-rc\.[1-9][0-9]*)?\z') {
+    throw 'Expected a stable or candidate 2.x version.'
 }
 
 $checkout = [Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -105,7 +104,7 @@ if ($folder -isnot [DirectoryInfo] -or ($folder.Attributes -band [FileAttributes
     throw 'Expected an ordinary bundle directory'
 }
 $files = @(Get-ChildItem -LiteralPath $folder.FullName -Force)
-$archives = if ($legacy) { 'java-manager.zip' } else { $windows, $source }
+$archives = $windows, $source
 [string[]] $expected = foreach ($name in $archives) { $name; "$name.sha256" }
 $names = [Collections.Generic.HashSet[string]]::new($expected, [StringComparer]::Ordinal)
 if ($files.Count -ne $expected.Count -or !$names.SetEquals([string[]]$files.Name)) {
@@ -124,26 +123,6 @@ foreach ($name in $archives) {
         !$record.Equals([Text.Encoding]::ASCII.GetString([File]::ReadAllBytes("$path.sha256")))) {
         throw "Checksum mismatch for $name"
     }
-}
-
-if ($legacy) {
-    $metadata = Get-Content -LiteralPath (Get-SourceFile 'version.json') -Raw | ConvertFrom-Json
-    if ($metadata.latestVersion -cne $Version) { throw 'Tag differs from version.json.' }
-    $files = Import-PowerShellDataFile -LiteralPath (Get-SourceFile 'scripts/ci/legacy-files.psd1')
-    $hashes = Read-BundleArchive (Join-Path $folder.FullName 'java-manager.zip') '' @($files.Keys)
-    foreach ($name in $files.Keys) {
-        $path = Get-SourceFile $files[$name]
-        if ($name -ceq 'README.md') {
-            $text = [Text.Encoding]::UTF8.GetString([File]::ReadAllBytes($path))
-            $text = $text.Replace('(../../LICENSES/CC-BY-NC-4.0.txt)', '(LICENSE)')
-            $hash = (Get-FileHash -InputStream ([MemoryStream]::new([Text.Encoding]::UTF8.GetBytes($text)))).Hash
-        } else {
-            $hash = (Get-FileHash -LiteralPath $path).Hash
-        }
-        if ($hashes[$name] -cne $hash) { throw "Legacy content mismatch for $name" }
-    }
-    "PASS $Version legacy bundle, $($files.Count) files"
-    return
 }
 
 $manifest = Import-PowerShellDataFile -LiteralPath (Get-SourceFile 'scripts/ci/source-files.psd1')

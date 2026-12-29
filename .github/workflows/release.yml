@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: ./scripts/ci/check-release.ps1 -Major 2
+      - run: ./scripts/ci/check-release.ps1
 
   build:
     needs: validate
@@ -59,7 +59,7 @@ jobs:
           JVM_SOURCE_SHA256: ${{ needs.build.outputs.source_sha256 }}
           JVM_SETUP_SHA256: ${{ needs.build.outputs.setup_sha256 }}
         run: |
-          ./scripts/ci/check-release.ps1 -Major 2 -AssetDirectory assets -InstallerDirectory installer -GitHub {
+          ./scripts/ci/check-release.ps1 -AssetDirectory assets -InstallerDirectory installer -GitHub {
             gh @args
             if ($LASTEXITCODE -ne 0) { throw "GitHub CLI exited with code $LASTEXITCODE" }
           }
