@@ -3,6 +3,7 @@
 param(
     [Parameter(Mandatory)][ValidateSet('1', '2')][string] $Major,
     [Parameter(Mandatory, ParameterSetName = 'Release')][string] $AssetDirectory,
+    [Parameter(ParameterSetName = 'Release')][ValidateNotNullOrEmpty()][string] $InstallerDirectory,
     [Parameter(Mandatory, ParameterSetName = 'Release')][scriptblock] $GitHub
 )
 
@@ -46,6 +47,12 @@ if ($PSCmdlet.ParameterSetName -eq 'Release') {
         $path = (Get-Item -LiteralPath (Join-Path $AssetDirectory $name)).FullName
         $path
         "$path.sha256"
+    }
+    if ($InstallerDirectory) {
+        if ($Major -ne '2') { throw 'Setup is only available for 2.x' }
+        & "$PSScriptRoot/check-installer.ps1" -Directory $InstallerDirectory -Version $version -SetupHash $env:JVM_SETUP_SHA256
+        $setup = (Get-Item -LiteralPath (Join-Path $InstallerDirectory "$prefix-setup-x64.exe")).FullName
+        $assets += @($setup, "$setup.sha256")
     }
     $existing = & $GitHub api --paginate "repos/$repo/releases" --jq '.[].tag_name'
     if ($tag -cin $existing) { throw "Release or draft already exists for $tag" }

@@ -44,9 +44,9 @@
     'docs/releases' = '2.0.0.md'
     'docs/images' = 'catalog.png catalog-ru.png environment.png environment-ru.png header-dark.svg header-light.svg manager.png manager-light.png manager-ru.png manager-ru-light.png social-preview.png social-preview.svg switch.gif switch-ru.gif updates.png updates-ru.png vendors.svg'
     'LICENSES' = 'AGPL-3.0-only.txt CC-BY-3.0.txt CC-BY-NC-4.0.txt'
-    'packaging/windows' = 'jav.cmd javas.cmd legacy.ps1 manager.rc resources.rs portable.ps1 save-portable.ps1 source.ps1 START-EN.txt START-RU.txt test-legacy.ps1 test-portable.ps1 test-source.ps1 verify.ps1'
+    'packaging/windows' = 'installer.ps1 jav.cmd javas.cmd legacy.ps1 manager.iss manager.rc resources.rs portable.ps1 save-portable.ps1 setup-art.ps1 source.ps1 START-EN.txt START-RU.txt test-installer.ps1 test-legacy.ps1 test-portable.ps1 test-source.ps1 verify.ps1'
     'scripts' = 'check-dependencies.ps1 check-docs.ps1 check-licences.ps1 readme-badges.ps1 test-docs.ps1 third-party-notices.ps1'
-    'scripts/ci' = 'check-build-hashes.ps1 check-bundle.ps1 check-release.ps1 legacy-files.psd1 portable-files.psd1 prepare.ps1 source-files.psd1 test-build-hashes.ps1 test-release.ps1'
+    'scripts/ci' = 'check-build-hashes.ps1 check-bundle.ps1 check-installer.ps1 check-release.ps1 legacy-files.psd1 portable-files.psd1 prepare.ps1 source-files.psd1 test-build-hashes.ps1 test-release.ps1'
     'src' = 'config.json set-java.bat set-java.ps1 setup.bat'
     'src/lang' = 'en-US.json ru-RU.json'
 }

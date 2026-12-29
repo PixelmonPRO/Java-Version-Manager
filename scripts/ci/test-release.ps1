@@ -2,13 +2,13 @@
 using namespace System.IO
 using namespace System.IO.Compression
 
-param([string] $AssetDirectory)
+param([string] $AssetDirectory, [string] $InstallerDirectory)
 
 $ErrorActionPreference = 'Stop'
 $check = Join-Path $PSScriptRoot 'check-release.ps1'
 $temp = [Directory]::CreateDirectory((Join-Path ([Path]::GetTempPath()) ([guid]::NewGuid()))).FullName
 $previous = @{}
-foreach ($key in 'GITHUB_REF', 'GITHUB_REF_NAME', 'GITHUB_REPOSITORY', 'GITHUB_SHA', 'JVM_WINDOWS_SHA256', 'JVM_SOURCE_SHA256', 'JVM_LEGACY_SHA256') {
+foreach ($key in 'GITHUB_REF', 'GITHUB_REF_NAME', 'GITHUB_REPOSITORY', 'GITHUB_SHA', 'JVM_WINDOWS_SHA256', 'JVM_SOURCE_SHA256', 'JVM_LEGACY_SHA256', 'JVM_SETUP_SHA256') {
     $previous[$key] = [Environment]::GetEnvironmentVariable($key)
 }
 
@@ -75,6 +75,7 @@ $mock = {
 }
 
 if ($AssetDirectory) { $AssetDirectory = (Get-Item -LiteralPath $AssetDirectory).FullName }
+if ($InstallerDirectory) { $InstallerDirectory = (Get-Item -LiteralPath $InstallerDirectory).FullName }
 Push-Location (Join-Path $PSScriptRoot '../..')
 try {
     $legacyOutput = "legacy-release-$([guid]::NewGuid().ToString('N'))"
@@ -135,6 +136,14 @@ try {
         $calls = [Collections.Generic.List[object]]::new()
         $run = { & $check -Major $major -AssetDirectory $assets -GitHub $mock }
         $scenario = 'ok'
+        if ($major -eq '2' -and $InstallerDirectory -and !$candidate) {
+            $setup = (Get-Item -LiteralPath (Join-Path $InstallerDirectory "Java-Version-Manager-$version-setup-x64.exe")).FullName
+            $expected += @($setup, "$setup.sha256")
+            $run = { & $check -Major 2 -AssetDirectory $assets -InstallerDirectory $InstallerDirectory -GitHub $mock }
+            $env:JVM_SETUP_SHA256 = '0' * 64
+            Assert-LocalFailure 'Installer build SHA-256 mismatch'
+            $env:JVM_SETUP_SHA256 = (Get-FileHash -LiteralPath $setup).Hash
+        }
         if ($major -eq '1') {
             Assert-ChangedEntry $names[0] '../extra.txt' 'extra' 'Unexpected or duplicate entry'
             Assert-ChangedEntry $names[0] 'LICENSE' 'changed' 'Legacy content mismatch'
@@ -189,7 +198,7 @@ try {
         $call = $calls[0]
         if ($calls.Count -ne 1 -or ($call[0..2] -join ' ') -cne "release create $tag" -or
             $call -cnotcontains '--verify-tag' -or
-            (Compare-Object $expected @($call -clike '*.zip*') -CaseSensitive)) { throw 'Wrong release arguments' }
+            (Compare-Object $expected @($call -cmatch '\.(zip|exe)(\.sha256)?$') -CaseSensitive)) { throw 'Wrong release arguments' }
         if ($major -eq '2') {
             if ($call -cnotcontains '--draft' -or $call -cnotcontains '--latest=false' -or
                 $call -cnotcontains '--notes-file' -or $call -cnotcontains "docs/releases/$version.md") {

@@ -30,7 +30,7 @@ cargo clippy --workspace --all-targets --all-features --locked
 
 With Cargo’s default target directory, run `.\target\debug\set-java.exe --help` to check the command list. The desktop executable is `target\debug\java-manager.exe`. For manual tests involving saved preferences, use a separate Windows test account. The GUI stores settings in `%LOCALAPPDATA%\JavaVersionManager\settings.json`.
 
-Before distributing a build, follow the [licence checks](../../CONTRIBUTING.md#licence-checks) and [Windows packaging procedure](../RELEASE.md). The latter covers the dependency tools, portable ZIP, source ZIP and their checksums.
+Before distributing a build, follow the [licence checks](../../CONTRIBUTING.md#licence-checks) and [Windows packaging procedure](../RELEASE.md). The latter covers the dependency tools, portable ZIP, source ZIP, Inno Setup installer and their checksums.
 
 ## Localization
 

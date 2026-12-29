@@ -19,7 +19,7 @@
   <a href="docs/RELEASE.md"><strong>Собрать&nbsp;2.0.0</strong></a> · <a href="https://github.com/PixelmonPRO/Java-Version-Manager/releases">Все&nbsp;выпуски</a> · <a href="docs/legacy/README.md">PowerShell&nbsp;1.x</a>
 </p>
 
-<p align="center">Эта ветка содержит исходники 2.0.0. Для Windows нужен ZIP с пометкой <code>windows-x64</code>. Java устанавливается отдельно.</p>
+<p align="center">Windows x64 · Установщик или переносимая версия · Java устанавливается отдельно</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/manager-ru.png">
@@ -28,8 +28,8 @@
 
 ## Как попробовать Java 21 и сохранить текущую версию
 
-1. На [странице выпусков](https://github.com/PixelmonPRO/Java-Version-Manager/releases) найдите **v2.0.0** и скачайте `Java-Version-Manager-2.0.0-windows-x64.zip` вместе с файлом `.sha256`. Если v2.0.0 ещё нет в списке, доступна [сборка из исходников](docs/RELEASE.md). Архив `java-manager.zip` относится к [PowerShell 1.x](docs/legacy/README.md).
-2. [Сверьте контрольную сумму](packaging/windows/START-RU.txt), распакуйте весь ZIP в свою папку и запустите **java-manager.exe**. Исполняемые файлы без цифровой подписи.
+1. На [странице выпусков](https://github.com/PixelmonPRO/Java-Version-Manager/releases) найдите **v2.0.0** и скачайте установщик `Java-Version-Manager-2.0.0-setup-x64.exe` или переносимый `Java-Version-Manager-2.0.0-windows-x64.zip` вместе с файлом `.sha256`. Если v2.0.0 ещё нет в списке, доступна [сборка из исходников](docs/RELEASE.md). Архив `java-manager.zip` относится к [PowerShell 1.x](docs/legacy/README.md).
+2. [Проверьте SHA-256](packaging/windows/START-RU.txt). Запустите установщик и выберите ярлыки или распакуйте ZIP целиком и откройте **java-manager.exe**. Исполняемые файлы без цифровой подписи.
 3. Нажмите **Ctrl+F**, введите `21` и выберите JDK. Если такой версии ещё нет, откройте **Каталог** через **Ctrl+4** и установите её.
 4. Нажмите **Открыть терминал** и выполните `java -version`. Выбранная версия действует только в этом терминале и запущенных из него программах. Когда закончите, закройте окно.
 

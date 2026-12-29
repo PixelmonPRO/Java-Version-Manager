@@ -1,15 +1,16 @@
 Java Version Manager 2.0.0 · Windows x64
-Portable edition · Инструкция на русском в START-RU.txt
+Инструкция на русском в START-RU.txt
 
 First launch
 
-The executables have no Authenticode signature. Get the ZIP and its
-.zip.sha256 file from a source you trust. SHA-256 checks that the files
-agree. It cannot identify the publisher. If SmartScreen warns you, stop
-and check the source before proceeding.
+The installer and app have no Authenticode signature. Get your download
+and the matching .sha256 from a trusted source. SHA-256 checks the file
+contents but cannot identify the publisher. If SmartScreen warns you, stop
+and check the source.
 
-Before extracting or running anything, open PowerShell in the folder
-with both files and paste this entire block.
+Open PowerShell in the download folder. For the portable ZIP, paste the
+whole block below. For the installer, first change the filename on the
+$zip line to Java-Version-Manager-2.0.0-setup-x64.exe.
 
 & {
 $zip = 'Java-Version-Manager-2.0.0-windows-x64.zip'
@@ -22,10 +23,15 @@ if (!$line -or !$hash -or $line -cnotmatch "\A(?i:$hash)  $name(\r?\n)?\z") {
 "SHA-256 OK  $zip"
 }
 
-Continue only if you see SHA-256 OK followed by the full ZIP name.
+Continue only if you see SHA-256 OK followed by the full download name.
 On error, stop and download both files again from a trusted source.
 
-Extract the entire ZIP to a new folder only you can write to. Open
+For Setup, choose an empty folder and your shortcuts. Only your Windows
+account is affected. Run the installer again to repair files or use a
+newer installer to update in place. Uninstall from Installed apps in
+Windows. Settings and installed Java versions are kept.
+
+For portable use, extract the entire ZIP to a new folder only you can write to. Open
 java-manager.exe. Extraction leaves PATH and Java Version Manager 1.x
 for PowerShell unchanged.
 
@@ -78,7 +84,7 @@ Review paths before confirming a plan with Ctrl+Enter. Esc cancels the plan.
            For external Java, Enter opens the catalog for a separate copy.
            For managed packages, Enter previews an update and R a rollback.
 
-Startup checks are off by default. To update the manager itself, close it,
+Startup checks are off by default. To update a portable copy, close it,
 verify the new ZIP and extract it to a different folder. Keep the previous
 folder until you have tested the new version. Both use the same user data.
 Deleting the program folder leaves separately installed JDKs and settings.

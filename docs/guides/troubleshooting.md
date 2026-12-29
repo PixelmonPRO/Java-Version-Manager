@@ -34,7 +34,9 @@ An external installation stays in place when imported. The imported copy does no
 
 ## How do I update the manager itself?
 
-Close the app, [check the new archive](getting-started.md#check-the-portable-archive) and extract it into a separate folder. Keep the previous folder until you have tested the new build. Both 2.x builds use the same user data. Opening the previous executable leaves changes to JDKs, projects and Windows settings in place.
+Close the app and [verify the download](getting-started.md#choose-an-installer-or-portable-zip). If you used Setup, run the new installer and keep the same installation folder. Run the same version again to repair missing files.
+
+For a portable copy, extract the ZIP into a separate folder. Keep the previous folder until you have tested the new build. Both 2.x builds use the same user data. Opening the previous executable leaves changes to JDKs, projects and Windows settings in place.
 
 ## What can I share in a bug report?
 

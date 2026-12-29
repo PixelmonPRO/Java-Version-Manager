@@ -4,11 +4,11 @@
 
 Start with a separate terminal. Closing it ends the session and leaves the Java selection in your other windows unchanged.
 
-## Check the portable archive
+## Choose an installer or portable ZIP
 
-The executables have no Authenticode signature. Get the Windows x64 ZIP and its matching `.zip.sha256` file from a source you trust. SHA-256 checks that the archive matches the checksum. It cannot identify the publisher. If SmartScreen warns you, stop and check the source.
+The executables have no Authenticode signature. Get the Windows x64 installer or ZIP with its matching `.sha256` file from a source you trust. SHA-256 checks that the archive matches the checksum. It cannot identify the publisher. If SmartScreen warns you, stop and check the source.
 
-Before extracting or running anything, open Windows PowerShell 5.1 or PowerShell 7 in the folder containing both files. Paste the entire block.
+Before extracting or running anything, open Windows PowerShell 5.1 or PowerShell 7 in the folder containing both files. For the portable ZIP, paste the entire block. For the installer, first replace the filename on the `$zip` line with `Java-Version-Manager-2.0.0-setup-x64.exe`.
 
 ```powershell
 & {
@@ -23,9 +23,11 @@ if (!$line -or !$hash -or $line -cnotmatch "\A(?i:$hash)  $name(\r?\n)?\z") {
 }
 ```
 
-**Continue only if you see `SHA-256 OK` followed by the full ZIP name.** If either file is missing or the name or checksum differs, stop and download both files again from a trusted source.
+**Continue only if you see `SHA-256 OK` followed by the full download name.** If either file is missing or the name or checksum differs, stop and download both files again from a trusted source.
 
-Extract the whole ZIP into a new folder only you can write to. Keep Java Version Manager 1.x for PowerShell in its own folder. Extraction leaves your PATH unchanged.
+**Installer.** Choose an empty folder for the current Windows account. The Start menu shortcut is selected by default. Desktop and command prompt shortcuts are optional. Setup leaves Java installations and environment variables untouched. Run it again to repair program files or run a newer installer to upgrade. Remove it from **Settings → Apps → Installed apps** in Windows. Your settings and JDKs are kept.
+
+**Portable.** Extract the whole ZIP into a new folder only you can write to. Keep Java Version Manager 1.x for PowerShell in its own folder. Extraction leaves your PATH unchanged.
 
 ## Open a terminal
 

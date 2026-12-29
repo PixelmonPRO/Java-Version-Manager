@@ -1,6 +1,12 @@
 name: Verify Windows 2.x candidate
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/build.yml'
+      - '.github/workflows/release.yml'
+      - 'packaging/windows/**'
+      - 'scripts/ci/**'
   workflow_dispatch:
   workflow_call:
     outputs:
@@ -10,6 +16,9 @@ on:
       source_sha256:
         description: SHA-256 of the matching source ZIP
         value: ${{ jobs.verify.outputs.source_sha256 }}
+      setup_sha256:
+        description: SHA-256 of the Windows installer
+        value: ${{ jobs.verify.outputs.setup_sha256 }}
 
 permissions:
   contents: read
@@ -21,6 +30,7 @@ jobs:
     outputs:
       windows_sha256: ${{ steps.package.outputs.windows_sha256 }}
       source_sha256: ${{ steps.package.outputs.source_sha256 }}
+      setup_sha256: ${{ steps.setup.outputs.setup_sha256 }}
     env:
       CARGO_PROFILE_DEV_DEBUG: '0'
     steps:
@@ -33,6 +43,31 @@ jobs:
         env:
           CARGO_NET_OFFLINE: 'true'
         run: ./packaging/windows/verify.ps1 -OutputDir candidate -ExportBuildHashes
+      - name: Build and test the per-user installer
+        id: setup
+        env:
+          CARGO_NET_OFFLINE: 'true'
+        run: |
+          $download = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $download
+          if ((Get-FileHash -LiteralPath $download).Hash -ne '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732') {
+            throw 'Inno Setup hash mismatch'
+          }
+          $compiler = Join-Path $env:RUNNER_TEMP 'InnoSetup'
+          $process = Start-Process -FilePath $download -WindowStyle Hidden -Wait -PassThru -ArgumentList '/CURRENTUSER','/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $compiler + '"')
+          if ($process.ExitCode) { throw 'Inno Setup installation failed' }
+          $iscc = Join-Path $compiler 'ISCC.exe'
+          ./packaging/windows/installer.ps1 -BundleDirectory target/candidate -Iscc $iscc -ExportBuildHash
+          ./packaging/windows/test-installer.ps1 -BundleDirectory target/candidate -Iscc $iscc
+          ./scripts/ci/test-release.ps1 -AssetDirectory target/candidate -InstallerDirectory target/installer
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Java-Version-Manager-setup-x64
+          path: |
+            target/installer/*.exe
+            target/installer/*.exe.sha256
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Java-Version-Manager-windows-candidate

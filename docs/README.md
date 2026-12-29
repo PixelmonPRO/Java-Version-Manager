@@ -6,7 +6,7 @@
 
 | I want to… | Guide |
 | --- | --- |
-| Verify a ZIP and try a JDK in a new terminal | [Getting started](guides/getting-started.md) · [Quick reference for the portable edition](../packaging/windows/START-EN.txt) |
+| Choose Setup or the portable ZIP and try a JDK | [Getting started](guides/getting-started.md) · [Quick reference](../packaging/windows/START-EN.txt) |
 | Choose Java for a command, project or Windows account | [Choose the scope](guides/getting-started.md#choose-the-scope) |
 | Find a missing JDK, diagnose PATH or undo a change | [Troubleshooting and FAQ](guides/troubleshooting.md) |
 | See what changed | [2.0.0 release notes](releases/2.0.0.md) · [Changelog](../CHANGELOG.md) |
